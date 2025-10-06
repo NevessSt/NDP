@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NDPC - Nigeria Data Protection Commission</title>
+    <link rel="icon" type="image/x-icon" href="logo.jpg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .fade-in {
+            animation: fadeIn 1s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .pulse-logo {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900 min-h-screen flex items-center justify-center">
+    <div class="text-center fade-in">
+        <!-- Logo -->
+        <div class="mb-8">
+            <img src="logo.jpg" alt="NDPC Logo" class="w-32 h-32 mx-auto rounded-full shadow-2xl pulse-logo border-4 border-white">
+        </div>
+        
+        <!-- Welcome Text -->
+        <div class="mb-8">
+            <h1 class="text-4xl md:text-6xl font-bold text-white mb-4">
+                Welcome to NDPC
+            </h1>
+            <p class="text-xl md:text-2xl text-blue-200 mb-2">
+                Nigeria Data Protection Commission
+            </p>
+            <p class="text-lg text-blue-300">
+                Data Protection Compliance Platform
+            </p>
+        </div>
+        
+        <!-- Loading Animation -->
+        <div class="mb-8">
+            <div class="flex justify-center items-center space-x-2">
+                <div class="w-3 h-3 bg-white rounded-full animate-bounce"></div>
+                <div class="w-3 h-3 bg-white rounded-full animate-bounce" style="animation-delay: 0.1s;"></div>
+                <div class="w-3 h-3 bg-white rounded-full animate-bounce" style="animation-delay: 0.2s;"></div>
+            </div>
+            <p class="text-white mt-4 text-lg">Redirecting to login...</p>
+        </div>
+        
+        <!-- Manual Login Link -->
+        <div class="mt-8">
+            <a href="login.html" class="inline-block bg-white text-blue-900 px-8 py-3 rounded-lg font-semibold hover:bg-blue-50 transition-colors duration-300 shadow-lg">
+                Continue to Login
+            </a>
+        </div>
+        
+        <!-- Footer -->
+        <div class="mt-12 text-blue-300 text-sm">
+            <p>&copy; 2024 Nigeria Data Protection Commission. All rights reserved.</p>
+        </div>
+    </div>
+
+    <script src="database.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        // Initialize system first
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize the system
+            if (window.ndpcDatabase && window.authSystem) {
+                window.authSystem.initializeSystem();
+            }
+            
+            // Check if user is already logged in
+            const currentUser = localStorage.getItem('currentUser');
+            if (currentUser) {
+                const user = JSON.parse(currentUser);
+                // Redirect based on role
+                if (user.role === 'dpo') {
+                    window.location.href = 'preview.html';
+                } else if (user.role === 'department_head') {
+                    window.location.href = 'department-head-dashboard.html';
+                } else if (user.role === 'department_staff' || user.role === 'staff') {
+                    window.location.href = 'department-dashboard.html';
+                }
+            } else {
+                // Auto-redirect to login after 3 seconds if not logged in
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>

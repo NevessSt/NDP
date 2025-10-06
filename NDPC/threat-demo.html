@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Threat Detection Demo - NDPC Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-4">
+                    <img src="logo.jpg" alt="NDPC Logo" class="h-10 w-10 rounded-full">
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-900">AI Threat Detection Demo</h1>
+                        <p class="text-sm text-gray-500">Nigeria Data Protection Commission</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="runDemo()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                        <i class="fas fa-play mr-2"></i>Run Demo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- AI Threat Analysis Section -->
+        <div class="bg-white rounded-lg shadow-sm p-6 mb-8">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-xl font-bold text-gray-900">
+                    <i class="fas fa-shield-alt text-blue-600 mr-2"></i>
+                    AI Threat Analysis Dashboard
+                </h2>
+                <div class="flex space-x-2">
+                    <button onclick="simulateThreats()" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors">
+                        <i class="fas fa-bug mr-2"></i>Simulate Threats
+                    </button>
+                    <button onclick="refreshAnalysis()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors">
+                        <i class="fas fa-sync mr-2"></i>Refresh Analysis
+                    </button>
+                </div>
+            </div>
+
+            <!-- Threat Statistics -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="bg-red-50 p-4 rounded-lg border border-red-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-red-600">Critical Threats</p>
+                            <p class="text-2xl font-bold text-red-600" id="criticalCount">0</p>
+                        </div>
+                        <i class="fas fa-exclamation-triangle text-red-500 text-2xl"></i>
+                    </div>
+                </div>
+
+                <div class="bg-orange-50 p-4 rounded-lg border border-orange-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-orange-600">High Risk Activities</p>
+                            <p class="text-2xl font-bold text-orange-600" id="highRiskCount">0</p>
+                        </div>
+                        <i class="fas fa-warning text-orange-500 text-2xl"></i>
+                    </div>
+                </div>
+
+                <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-blue-600">AI Confidence</p>
+                            <p class="text-2xl font-bold text-blue-600" id="aiConfidence">95%</p>
+                        </div>
+                        <i class="fas fa-brain text-blue-500 text-2xl"></i>
+                    </div>
+                </div>
+
+                <div class="bg-green-50 p-4 rounded-lg border border-green-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-green-600">Active Monitoring</p>
+                            <p class="text-2xl font-bold text-green-600" id="monitoringStatus">ON</p>
+                        </div>
+                        <i class="fas fa-eye text-green-500 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Threats List -->
+            <div class="mb-8">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Active Threats Detected</h3>
+                <div class="bg-gray-50 rounded-lg p-4" id="threatsList">
+                    <p class="text-gray-500 text-center">No active threats detected. Click "Simulate Threats" to see AI detection in action.</p>
+                </div>
+            </div>
+
+            <!-- AI Recommendations -->
+            <div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">AI Security Recommendations</h3>
+                <div class="bg-gray-50 rounded-lg p-4" id="recommendationsList">
+                    <p class="text-gray-500 text-center">AI recommendations will appear here after threat analysis.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Demo Controls -->
+        <div class="bg-white rounded-lg shadow-sm p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Demo Controls</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <button onclick="addSampleActivity()" class="bg-blue-600 text-white p-4 rounded-lg hover:bg-blue-700 transition-colors">
+                    <i class="fas fa-plus mb-2"></i>
+                    <p class="font-medium">Add Sample Activity</p>
+                    <p class="text-sm opacity-75">Simulate department activity</p>
+                </button>
+                
+                <button onclick="runThreatScan()" class="bg-purple-600 text-white p-4 rounded-lg hover:bg-purple-700 transition-colors">
+                    <i class="fas fa-search mb-2"></i>
+                    <p class="font-medium">Run Threat Scan</p>
+                    <p class="text-sm opacity-75">Analyze for security risks</p>
+                </button>
+                
+                <button onclick="clearThreats()" class="bg-gray-600 text-white p-4 rounded-lg hover:bg-gray-700 transition-colors">
+                    <i class="fas fa-trash mb-2"></i>
+                    <p class="font-medium">Clear All Threats</p>
+                    <p class="text-sm opacity-75">Reset demonstration</p>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple AI Threat Detection Demo
+        let threats = [];
+        let activities = [];
+        let isMonitoring = true;
+
+        // Sample threat patterns
+        const threatPatterns = {
+            security: {
+                keywords: ['password', 'login', 'unauthorized', 'breach', 'hack', 'intrusion'],
+                severity: 'critical',
+                description: 'Security incident detected'
+            },
+            dataAccess: {
+                keywords: ['download', 'export', 'copy', 'transfer', 'backup'],
+                severity: 'high',
+                description: 'Unusual data access pattern'
+            },
+            compliance: {
+                keywords: ['gdpr', 'violation', 'non-compliance', 'audit'],
+                severity: 'high',
+                description: 'Compliance violation detected'
+            },
+            suspicious: {
+                keywords: ['unusual', 'suspicious', 'anomaly', 'irregular'],
+                severity: 'medium',
+                description: 'Suspicious activity identified'
+            }
+        };
+
+        // Sample activities for demonstration
+        const sampleActivities = [
+            { title: "Employee Password Reset", description: "Multiple password reset attempts detected", department: "IT", type: "security_review" },
+            { title: "Large Data Export", description: "Bulk customer data download operation", department: "HR", type: "data_processing" },
+            { title: "GDPR Compliance Check", description: "Audit of data processing activities", department: "Legal", type: "compliance_check" },
+            { title: "Suspicious Login Activity", description: "Unusual login patterns from external IP", department: "IT", type: "incident_response" },
+            { title: "Unauthorized File Access", description: "Access to restricted financial documents", department: "Finance", type: "security_review" }
+        ];
+
+        function runDemo() {
+            showNotification('Starting AI Threat Detection Demo...', 'info');
+            
+            // Clear existing data
+            threats = [];
+            activities = [];
+            
+            // Add sample activities
+            setTimeout(() => {
+                addSampleActivity();
+                setTimeout(() => {
+                    addSampleActivity();
+                    setTimeout(() => {
+                        runThreatScan();
+                        showNotification('Demo completed! AI has analyzed activities and detected threats.', 'success');
+                    }, 1000);
+                }, 500);
+            }, 500);
+        }
+
+        function addSampleActivity() {
+            const activity = sampleActivities[Math.floor(Math.random() * sampleActivities.length)];
+            activity.id = Date.now() + Math.random();
+            activity.timestamp = new Date().toISOString();
+            activities.push(activity);
+            
+            showNotification(`Added activity: ${activity.title}`, 'info');
+            updateDisplay();
+        }
+
+        function runThreatScan() {
+            showNotification('AI scanning activities for threats...', 'info');
+            
+            activities.forEach(activity => {
+                const detectedThreats = analyzeActivity(activity);
+                threats.push(...detectedThreats);
+            });
+            
+            updateDisplay();
+            generateRecommendations();
+            
+            setTimeout(() => {
+                showNotification(`Scan complete! Detected ${threats.length} potential threats.`, 'success');
+            }, 1500);
+        }
+
+        function analyzeActivity(activity) {
+            const detectedThreats = [];
+            const content = `${activity.title} ${activity.description}`.toLowerCase();
+            
+            Object.entries(threatPatterns).forEach(([type, pattern]) => {
+                const matches = pattern.keywords.filter(keyword => content.includes(keyword));
+                
+                if (matches.length > 0) {
+                    const threat = {
+                        id: Date.now() + Math.random(),
+                        type: type,
+                        severity: pattern.severity,
+                        description: `${pattern.description}: ${matches.join(', ')} detected in "${activity.title}"`,
+                        department: activity.department,
+                        activityId: activity.id,
+                        detectedAt: new Date().toISOString(),
+                        aiConfidence: Math.floor(Math.random() * 20) + 80, // 80-99%
+                        status: 'active'
+                    };
+                    detectedThreats.push(threat);
+                }
+            });
+            
+            return detectedThreats;
+        }
+
+        function simulateThreats() {
+            showNotification('Simulating threat scenarios...', 'info');
+            
+            const simulatedThreats = [
+                {
+                    id: Date.now() + 1,
+                    type: 'security',
+                    severity: 'critical',
+                    description: 'Multiple failed login attempts detected from suspicious IP addresses',
+                    department: 'IT',
+                    detectedAt: new Date().toISOString(),
+                    aiConfidence: 95,
+                    status: 'active'
+                },
+                {
+                    id: Date.now() + 2,
+                    type: 'dataAccess',
+                    severity: 'high',
+                    description: 'Large volume data export operation detected outside business hours',
+                    department: 'HR',
+                    detectedAt: new Date().toISOString(),
+                    aiConfidence: 88,
+                    status: 'active'
+                },
+                {
+                    id: Date.now() + 3,
+                    type: 'compliance',
+                    severity: 'medium',
+                    description: 'GDPR compliance violation: Data processing without proper consent',
+                    department: 'Legal',
+                    detectedAt: new Date().toISOString(),
+                    aiConfidence: 82,
+                    status: 'active'
+                }
+            ];
+            
+            threats.push(...simulatedThreats);
+            updateDisplay();
+            generateRecommendations();
+            
+            setTimeout(() => {
+                showNotification('Threat simulation completed! 3 threats detected.', 'success');
+            }, 1000);
+        }
+
+        function refreshAnalysis() {
+            showNotification('Refreshing AI analysis...', 'info');
+            
+            // Update AI confidence
+            const confidence = Math.floor(Math.random() * 10) + 90;
+            document.getElementById('aiConfidence').textContent = confidence + '%';
+            
+            updateDisplay();
+            
+            setTimeout(() => {
+                showNotification('Analysis refreshed successfully!', 'success');
+            }, 800);
+        }
+
+        function clearThreats() {
+            threats = [];
+            activities = [];
+            updateDisplay();
+            
+            document.getElementById('recommendationsList').innerHTML = 
+                '<p class="text-gray-500 text-center">AI recommendations will appear here after threat analysis.</p>';
+            
+            showNotification('All threats and activities cleared.', 'info');
+        }
+
+        function updateDisplay() {
+            // Update threat counts
+            const criticalCount = threats.filter(t => t.severity === 'critical').length;
+            const highCount = threats.filter(t => t.severity === 'high').length;
+            
+            document.getElementById('criticalCount').textContent = criticalCount;
+            document.getElementById('highRiskCount').textContent = highCount;
+            
+            // Update threats list
+            const threatsList = document.getElementById('threatsList');
+            
+            if (threats.length === 0) {
+                threatsList.innerHTML = '<p class="text-gray-500 text-center">No active threats detected. Click "Simulate Threats" to see AI detection in action.</p>';
+            } else {
+                threatsList.innerHTML = threats.map(threat => `
+                    <div class="bg-white p-4 rounded-lg border-l-4 ${getSeverityColor(threat.severity)} mb-3">
+                        <div class="flex justify-between items-start">
+                            <div class="flex-1">
+                                <div class="flex items-center space-x-2 mb-2">
+                                    <span class="px-2 py-1 text-xs font-medium rounded ${getSeverityBadge(threat.severity)}">
+                                        ${threat.severity.toUpperCase()}
+                                    </span>
+                                    <span class="text-sm text-gray-500">${threat.department} Department</span>
+                                    <span class="text-sm text-gray-500">AI Confidence: ${threat.aiConfidence}%</span>
+                                </div>
+                                <p class="text-sm font-medium text-gray-900 mb-1">${threat.description}</p>
+                                <p class="text-xs text-gray-500">Detected: ${new Date(threat.detectedAt).toLocaleString()}</p>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button onclick="dismissThreat('${threat.id}')" class="text-gray-400 hover:text-gray-600">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function generateRecommendations() {
+            const recommendations = [
+                {
+                    title: 'Implement Multi-Factor Authentication',
+                    description: 'Add an extra layer of security to prevent unauthorized access',
+                    priority: 'High',
+                    impact: '85% risk reduction'
+                },
+                {
+                    title: 'Review Data Access Permissions',
+                    description: 'Audit and restrict access to sensitive data based on job roles',
+                    priority: 'Medium',
+                    impact: '60% risk reduction'
+                },
+                {
+                    title: 'Update Security Training',
+                    description: 'Conduct security awareness training for all staff members',
+                    priority: 'Medium',
+                    impact: '45% risk reduction'
+                }
+            ];
+            
+            const recommendationsList = document.getElementById('recommendationsList');
+            recommendationsList.innerHTML = recommendations.map(rec => `
+                <div class="bg-white p-4 rounded-lg border border-gray-200 mb-3">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-2 mb-2">
+                                <span class="px-2 py-1 text-xs font-medium rounded ${getPriorityBadge(rec.priority)}">
+                                    ${rec.priority} Priority
+                                </span>
+                                <span class="text-sm text-green-600 font-medium">${rec.impact}</span>
+                            </div>
+                            <p class="text-sm font-medium text-gray-900 mb-1">${rec.title}</p>
+                            <p class="text-xs text-gray-600">${rec.description}</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button class="bg-blue-600 text-white px-3 py-1 text-xs rounded hover:bg-blue-700">
+                                Implement
+                            </button>
+                            <button class="text-gray-400 hover:text-gray-600">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function dismissThreat(threatId) {
+            threats = threats.filter(t => t.id !== threatId);
+            updateDisplay();
+            showNotification('Threat dismissed successfully.', 'success');
+        }
+
+        function getSeverityColor(severity) {
+            switch(severity) {
+                case 'critical': return 'border-red-500';
+                case 'high': return 'border-orange-500';
+                case 'medium': return 'border-yellow-500';
+                case 'low': return 'border-green-500';
+                default: return 'border-gray-500';
+            }
+        }
+
+        function getSeverityBadge(severity) {
+            switch(severity) {
+                case 'critical': return 'bg-red-100 text-red-800';
+                case 'high': return 'bg-orange-100 text-orange-800';
+                case 'medium': return 'bg-yellow-100 text-yellow-800';
+                case 'low': return 'bg-green-100 text-green-800';
+                default: return 'bg-gray-100 text-gray-800';
+            }
+        }
+
+        function getPriorityBadge(priority) {
+            switch(priority) {
+                case 'High': return 'bg-red-100 text-red-800';
+                case 'Medium': return 'bg-yellow-100 text-yellow-800';
+                case 'Low': return 'bg-green-100 text-green-800';
+                default: return 'bg-gray-100 text-gray-800';
+            }
+        }
+
+        function showNotification(message, type) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 ${getNotificationColor(type)}`;
+            notification.innerHTML = `
+                <div class="flex items-center space-x-2">
+                    <i class="fas ${getNotificationIcon(type)}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        function getNotificationColor(type) {
+            switch(type) {
+                case 'success': return 'bg-green-500 text-white';
+                case 'error': return 'bg-red-500 text-white';
+                case 'info': return 'bg-blue-500 text-white';
+                default: return 'bg-gray-500 text-white';
+            }
+        }
+
+        function getNotificationIcon(type) {
+            switch(type) {
+                case 'success': return 'fa-check-circle';
+                case 'error': return 'fa-exclamation-circle';
+                case 'info': return 'fa-info-circle';
+                default: return 'fa-bell';
+            }
+        }
+
+        // Initialize demo
+        document.addEventListener('DOMContentLoaded', function() {
+            showNotification('AI Threat Detection Demo loaded successfully!', 'success');
+            
+            // Start monitoring animation
+            setInterval(() => {
+                const confidence = Math.floor(Math.random() * 10) + 90;
+                document.getElementById('aiConfidence').textContent = confidence + '%';
+            }, 5000);
+        });
+    </script>
+</body>
+</html>

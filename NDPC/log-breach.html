@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log New Breach - NDPC Data Protection Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/heroicons@2.0.18/24/outline/index.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        /* CSS Variables for Light/Dark Mode */
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f9fafb;
+            --bg-tertiary: #f3f4f6;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --text-tertiary: #9ca3af;
+            --border-primary: #e5e7eb;
+            --border-secondary: #d1d5db;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --shadow-lg: rgba(0, 0, 0, 0.15);
+        }
+        
+        [data-theme="dark"] {
+            --bg-primary: #1f2937;
+            --bg-secondary: #111827;
+            --bg-tertiary: #374151;
+            --text-primary: #f9fafb;
+            --text-secondary: #d1d5db;
+            --text-tertiary: #9ca3af;
+            --border-primary: #374151;
+            --border-secondary: #4b5563;
+            --shadow: rgba(0, 0, 0, 0.3);
+            --shadow-lg: rgba(0, 0, 0, 0.4);
+        }
+        
+        body { 
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        .bg-white { background-color: var(--bg-primary) !important; }
+        .bg-gray-50 { background-color: var(--bg-secondary) !important; }
+        .bg-gray-100 { background-color: var(--bg-tertiary) !important; }
+        .text-gray-900 { color: var(--text-primary) !important; }
+        .text-gray-700 { color: var(--text-secondary) !important; }
+        .text-gray-600 { color: var(--text-secondary) !important; }
+        .text-gray-500 { color: var(--text-tertiary) !important; }
+        .text-gray-400 { color: var(--text-tertiary) !important; }
+        .border-gray-200 { border-color: var(--border-primary) !important; }
+        .border-gray-300 { border-color: var(--border-secondary) !important; }
+        .shadow-sm { box-shadow: 0 1px 2px 0 var(--shadow) !important; }
+        .shadow-lg { box-shadow: 0 10px 15px -3px var(--shadow-lg), 0 4px 6px -2px var(--shadow) !important; }
+        
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        /* Theme toggle button styles */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+        
+        .theme-toggle:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px var(--shadow-lg);
+        }
+        
+        .form-container {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            box-shadow: 0 4px 6px var(--shadow);
+        }
+        
+        .form-input {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-secondary);
+            color: var(--text-primary);
+        }
+        
+        .form-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .btn-primary {
+            background-color: #3b82f6;
+            color: white;
+            transition: background-color 0.2s ease;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2563eb;
+        }
+        
+        .btn-secondary {
+            background-color: var(--bg-tertiary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-secondary);
+            transition: all 0.2s ease;
+        }
+        
+        .btn-secondary:hover {
+            background-color: var(--border-primary);
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50">
+    <!-- Theme Toggle Button -->
+    <button id="themeToggle" class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+        <svg id="themeIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+        </svg>
+    </button>
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 py-3">
+            <div class="flex items-center">
+                <div class="flex items-center">
+                    <a href="preview.html" class="flex items-center hover:opacity-80 transition-opacity">
+                        <img src="logo.jpg" alt="NDPC Logo" class="w-16 h-16 rounded-lg object-contain">
+                        <span class="ml-2 text-lg font-semibold text-gray-900">NDPC Platform</span>
+                    </a>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <button onclick="goBack()" class="btn-secondary px-4 py-2 rounded-lg text-sm font-medium">
+                    <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    Back to Dashboard
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Log New Breach</h1>
+            <p class="text-gray-600">Record a new data protection breach incident</p>
+        </div>
+
+        <!-- Breach Form -->
+        <div class="form-container rounded-lg p-6 mb-6">
+            <form id="breachForm" onsubmit="submitBreach(event)">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Breach Type -->
+                    <div>
+                        <label for="breachType" class="block text-sm font-medium text-gray-700 mb-2">
+                            Breach Type *
+                        </label>
+                        <select id="breachType" name="breachType" required class="form-input w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Select breach type...</option>
+                            <option value="Data Theft">Data Theft</option>
+                            <option value="Unauthorized Access">Unauthorized Access</option>
+                            <option value="Data Loss">Data Loss</option>
+                            <option value="System Breach">System Breach</option>
+                            <option value="Phishing Attack">Phishing Attack</option>
+                            <option value="Malware Attack">Malware Attack</option>
+                            <option value="Insider Threat">Insider Threat</option>
+                            <option value="Third Party Breach">Third Party Breach</option>
+                            <option value="Physical Breach">Physical Breach</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <!-- Date of Breach -->
+                    <div>
+                        <label for="breachDate" class="block text-sm font-medium text-gray-700 mb-2">
+                            Date of Breach *
+                        </label>
+                        <input type="date" id="breachDate" name="breachDate" required class="form-input w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <!-- Time of Breach -->
+                    <div>
+                        <label for="breachTime" class="block text-sm font-medium text-gray-700 mb-2">
+                            Time of Breach
+                        </label>
+                        <input type="time" id="breachTime" name="breachTime" class="form-input w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <!-- Department -->
+                    <div>
+                        <label for="department" class="block text-sm font-medium text-gray-700 mb-2">
+                            Department *
+                        </label>
+                        <select id="department" name="department" required class="form-input w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Select department...</option>
+                            <option value="HR">Human Resources (HR)</option>
+                            <option value="IT">Information Technology (IT)</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Legal">Legal</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Operations">Operations</option>
+                            <option value="Sales">Sales</option>
+                            <option value="Customer Service">Customer Service</option>
+                            <option value="Research & Development">Research & Development</option>
+                            <option value="Administration">Administration</option>
+                            <option value="Security">Security</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <!-- Severity Level -->
+                    <div>
+                        <label for="severityLevel" class="block text-sm font-medium text-gray-700 mb-2">
+                            Severity Level *
+                        </label>
+                        <select id="severityLevel" name="severityLevel" required class="form-input w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Select severity...</option>
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                            <option value="Critical">Critical</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="mt-6">
+                    <label for="description" class="block text-sm font-medium text-gray-700 mb-2">
+                        Breach Description *
+                    </label>
+                    <textarea id="description" name="description" rows="4" required 
+                        placeholder="Provide a detailed description of the breach incident..."
+                        class="form-input w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-vertical"></textarea>
+                </div>
+
+                <!-- Affected Systems -->
+                <div class="mt-6">
+                    <label for="affectedSystems" class="block text-sm font-medium text-gray-700 mb-2">
+                        Affected Systems/Data
+                    </label>
+                    <textarea id="affectedSystems" name="affectedSystems" rows="3" 
+                        placeholder="List the systems, databases, or data types affected..."
+                        class="form-input w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-vertical"></textarea>
+                </div>
+
+                <!-- Number of Records Affected -->
+                <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="recordsAffected" class="block text-sm font-medium text-gray-700 mb-2">
+                            Number of Records Affected
+                        </label>
+                        <input type="number" id="recordsAffected" name="recordsAffected" min="0" 
+                            placeholder="Enter number of affected records"
+                            class="form-input w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <!-- Reporter Name -->
+                    <div>
+                        <label for="reporterName" class="block text-sm font-medium text-gray-700 mb-2">
+                            Reporter Name *
+                        </label>
+                        <input type="text" id="reporterName" name="reporterName" required 
+                            placeholder="Enter your name"
+                            class="form-input w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-end">
+                    <button type="button" onclick="resetForm()" class="btn-secondary px-6 py-2 rounded-lg text-sm font-medium">
+                        Reset Form
+                    </button>
+                    <button type="submit" class="btn-primary px-6 py-2 rounded-lg text-sm font-medium">
+                        <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Log Breach
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Success Message (Hidden by default) -->
+        <div id="successMessage" class="hidden bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
+            <div class="flex items-center">
+                <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+                <div>
+                    <h3 class="text-sm font-medium text-green-800">Breach Logged Successfully</h3>
+                    <p class="text-sm text-green-700 mt-1">The breach has been recorded and added to recent breaches.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Theme functionality
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        }
+
+        function updateThemeIcon(theme) {
+            const themeIcon = document.getElementById('themeIcon');
+            if (theme === 'dark') {
+                themeIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>';
+            } else {
+                themeIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>';
+            }
+        }
+
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeIcon(savedTheme);
+        }
+
+        // Form functionality
+        function submitBreach(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const breachData = {
+                id: Date.now().toString(),
+                type: formData.get('breachType'),
+                date: formData.get('breachDate'),
+                time: formData.get('breachTime') || 'Not specified',
+                department: formData.get('department'),
+                severity: formData.get('severityLevel'),
+                description: formData.get('description'),
+                affectedSystems: formData.get('affectedSystems') || 'Not specified',
+                recordsAffected: formData.get('recordsAffected') || '0',
+                reporterName: formData.get('reporterName'),
+                dateLogged: new Date().toISOString(),
+                status: 'New'
+            };
+
+            // Save to localStorage
+            let breaches = JSON.parse(localStorage.getItem('breaches') || '[]');
+            breaches.unshift(breachData); // Add to beginning of array (most recent first)
+            localStorage.setItem('breaches', JSON.stringify(breaches));
+
+            // Create notification for breach reports system
+            createBreachNotification(breachData);
+
+            // Show success message
+            const successMessage = document.getElementById('successMessage');
+            successMessage.innerHTML = `
+                <div class="flex items-center">
+                    <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    <div>
+                        <h3 class="text-sm font-medium text-green-800">Breach Logged Successfully</h3>
+                        <p class="text-sm text-green-700 mt-1">Report has been sent to the Breach Reports system.</p>
+                        <div class="mt-2 flex space-x-4">
+                            <a href="breach-reports.html" class="text-blue-600 hover:text-blue-800 text-sm font-medium">View in Breach Reports</a>
+                            <a href="recent-breach.html" class="text-blue-600 hover:text-blue-800 text-sm font-medium">View Recent Breaches</a>
+                        </div>
+                    </div>
+                </div>
+            `;
+            successMessage.classList.remove('hidden');
+            
+            // Reset form
+            event.target.reset();
+            
+            // Scroll to top to show success message
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // Hide success message after 5 seconds
+            setTimeout(() => {
+                document.getElementById('successMessage').classList.add('hidden');
+            }, 5000);
+        }
+
+        function resetForm() {
+            document.getElementById('breachForm').reset();
+            document.getElementById('successMessage').classList.add('hidden');
+        }
+
+        function goBack() {
+            window.location.href = 'preview.html';
+        }
+
+        // Set default date to today
+        function setDefaultDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('breachDate').value = today;
+        }
+
+        // Create notification for breach reports system
+        function createBreachNotification(breachData) {
+            const notification = {
+                id: Date.now().toString(),
+                type: 'new_breach',
+                title: 'New Breach Report',
+                message: `A new ${breachData.severity.toLowerCase()} severity breach has been reported in ${breachData.department} department.`,
+                breachId: breachData.id,
+                timestamp: new Date().toISOString(),
+                read: false,
+                priority: breachData.severity === 'Critical' ? 'high' : breachData.severity === 'High' ? 'medium' : 'low'
+            };
+
+            // Save notification to localStorage
+            let notifications = JSON.parse(localStorage.getItem('breachNotifications') || '[]');
+            notifications.unshift(notification);
+            localStorage.setItem('breachNotifications', JSON.stringify(notifications));
+
+            // Update notification count
+            let notificationCount = parseInt(localStorage.getItem('unreadNotificationCount') || '0');
+            notificationCount++;
+            localStorage.setItem('unreadNotificationCount', notificationCount.toString());
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeTheme();
+            setDefaultDate();
+        });
+    </script>
+</body>
+</html>

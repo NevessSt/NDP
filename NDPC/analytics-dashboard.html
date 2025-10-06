@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NDPC Analytics Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/date-fns@2.29.3/index.min.js"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .gradient-bg {
+            background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #f5576c);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        .metric-card {
+            transition: all 0.3s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-transition {
+            transition: all 0.3s ease;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen" x-data="analyticsApp()">
+    <!-- Sidebar -->
+    <div class="fixed inset-y-0 left-0 z-50 w-64 glass-effect sidebar-transition" 
+         :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
+        <div class="flex items-center justify-between h-16 px-6 border-b border-white/20">
+            <h2 class="text-xl font-bold text-white">NDPC Analytics</h2>
+            <button @click="sidebarOpen = false" class="text-white hover:text-gray-300">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <nav class="mt-6">
+            <div class="px-6 space-y-2">
+                <a href="#overview" @click="activeTab = 'overview'" 
+                   :class="activeTab === 'overview' ? 'bg-white/20' : 'hover:bg-white/10'"
+                   class="flex items-center px-4 py-3 text-white rounded-lg transition-colors">
+                    <i class="fas fa-chart-line mr-3"></i>
+                    Overview
+                </a>
+                <a href="#compliance" @click="activeTab = 'compliance'" 
+                   :class="activeTab === 'compliance' ? 'bg-white/20' : 'hover:bg-white/10'"
+                   class="flex items-center px-4 py-3 text-white rounded-lg transition-colors">
+                    <i class="fas fa-shield-alt mr-3"></i>
+                    Compliance
+                </a>
+                <a href="#breaches" @click="activeTab = 'breaches'" 
+                   :class="activeTab === 'breaches' ? 'bg-white/20' : 'hover:bg-white/10'"
+                   class="flex items-center px-4 py-3 text-white rounded-lg transition-colors">
+                    <i class="fas fa-exclamation-triangle mr-3"></i>
+                    Breach Analytics
+                </a>
+                <a href="#reports" @click="activeTab = 'reports'" 
+                   :class="activeTab === 'reports' ? 'bg-white/20' : 'hover:bg-white/10'"
+                   class="flex items-center px-4 py-3 text-white rounded-lg transition-colors">
+                    <i class="fas fa-file-alt mr-3"></i>
+                    Reports
+                </a>
+                <a href="#trends" @click="activeTab = 'trends'" 
+                   :class="activeTab === 'trends' ? 'bg-white/20' : 'hover:bg-white/10'"
+                   class="flex items-center px-4 py-3 text-white rounded-lg transition-colors">
+                    <i class="fas fa-trending-up mr-3"></i>
+                    Trends
+                </a>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="lg:ml-64">
+        <!-- Header -->
+        <header class="glass-effect border-b border-white/20">
+            <div class="flex items-center justify-between h-16 px-6">
+                <div class="flex items-center">
+                    <button @click="sidebarOpen = !sidebarOpen" class="text-white lg:hidden">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="ml-4 text-2xl font-bold text-white">Analytics Dashboard</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <select x-model="selectedPeriod" @change="updateCharts()" 
+                                class="bg-white/10 text-white border border-white/20 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-white/50">
+                            <option value="7d">Last 7 Days</option>
+                            <option value="30d">Last 30 Days</option>
+                            <option value="90d">Last 90 Days</option>
+                            <option value="1y">Last Year</option>
+                        </select>
+                    </div>
+                    <button @click="exportReport()" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg transition-colors">
+                        <i class="fas fa-download mr-2"></i>Export
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <main class="p-6">
+            <!-- Overview Tab -->
+            <div x-show="activeTab === 'overview'" class="fade-in">
+                <!-- Key Metrics -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="glass-effect rounded-xl p-6 metric-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white/70 text-sm">Total Data Subjects</p>
+                                <p class="text-3xl font-bold text-white" x-text="metrics.totalSubjects"></p>
+                            </div>
+                            <div class="bg-blue-500/20 p-3 rounded-lg">
+                                <i class="fas fa-users text-blue-400 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center">
+                            <span class="text-green-400 text-sm">
+                                <i class="fas fa-arrow-up mr-1"></i>+12.5%
+                            </span>
+                            <span class="text-white/70 text-sm ml-2">vs last month</span>
+                        </div>
+                    </div>
+
+                    <div class="glass-effect rounded-xl p-6 metric-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white/70 text-sm">Compliance Score</p>
+                                <p class="text-3xl font-bold text-white" x-text="metrics.complianceScore + '%'"></p>
+                            </div>
+                            <div class="bg-green-500/20 p-3 rounded-lg">
+                                <i class="fas fa-shield-check text-green-400 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center">
+                            <span class="text-green-400 text-sm">
+                                <i class="fas fa-arrow-up mr-1"></i>+3.2%
+                            </span>
+                            <span class="text-white/70 text-sm ml-2">vs last month</span>
+                        </div>
+                    </div>
+
+                    <div class="glass-effect rounded-xl p-6 metric-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white/70 text-sm">Active Breaches</p>
+                                <p class="text-3xl font-bold text-white" x-text="metrics.activeBreaches"></p>
+                            </div>
+                            <div class="bg-red-500/20 p-3 rounded-lg">
+                                <i class="fas fa-exclamation-triangle text-red-400 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center">
+                            <span class="text-red-400 text-sm">
+                                <i class="fas fa-arrow-down mr-1"></i>-8.1%
+                            </span>
+                            <span class="text-white/70 text-sm ml-2">vs last month</span>
+                        </div>
+                    </div>
+
+                    <div class="glass-effect rounded-xl p-6 metric-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-white/70 text-sm">Processing Activities</p>
+                                <p class="text-3xl font-bold text-white" x-text="metrics.processingActivities"></p>
+                            </div>
+                            <div class="bg-purple-500/20 p-3 rounded-lg">
+                                <i class="fas fa-cogs text-purple-400 text-xl"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center">
+                            <span class="text-green-400 text-sm">
+                                <i class="fas fa-arrow-up mr-1"></i>+5.7%
+                            </span>
+                            <span class="text-white/70 text-sm ml-2">vs last month</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <!-- Compliance Trends Chart -->
+                    <div class="glass-effect rounded-xl p-6">
+                        <h3 class="text-xl font-semibold text-white mb-4">Compliance Trends</h3>
+                        <div class="chart-container">
+                            <canvas id="complianceTrendsChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Breach Analytics Chart -->
+                    <div class="glass-effect rounded-xl p-6">
+                        <h3 class="text-xl font-semibold text-white mb-4">Breach Analytics</h3>
+                        <div class="chart-container">
+                            <canvas id="breachAnalyticsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Processing Activities -->
+                <div class="glass-effect rounded-xl p-6">
+                    <h3 class="text-xl font-semibold text-white mb-4">Data Processing Activities</h3>
+                    <div class="chart-container">
+                        <canvas id="processingActivitiesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compliance Tab -->
+            <div x-show="activeTab === 'compliance'" class="fade-in">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                    <!-- Compliance Score Gauge -->
+                    <div class="glass-effect rounded-xl p-6">
+                        <h3 class="text-xl font-semibold text-white mb-4">Overall Compliance</h3>
+                        <div class="chart-container">
+                            <canvas id="complianceGaugeChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Department Compliance -->
+                    <div class="glass-effect rounded-xl p-6 lg:col-span-2">
+                        <h3 class="text-xl font-semibold text-white mb-4">Department Compliance Scores</h3>
+                        <div class="chart-container">
+                            <canvas id="departmentComplianceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Compliance Checklist -->
+                <div class="glass-effect rounded-xl p-6">
+                    <h3 class="text-xl font-semibold text-white mb-4">Compliance Checklist</h3>
+                    <div class="space-y-4">
+                        <template x-for="item in complianceChecklist" :key="item.id">
+                            <div class="flex items-center justify-between p-4 bg-white/5 rounded-lg">
+                                <div class="flex items-center">
+                                    <div :class="item.completed ? 'bg-green-500' : 'bg-gray-500'" 
+                                         class="w-4 h-4 rounded-full mr-4"></div>
+                                    <div>
+                                        <p class="text-white font-medium" x-text="item.title"></p>
+                                        <p class="text-white/70 text-sm" x-text="item.description"></p>
+                                    </div>
+                                </div>
+                                <span :class="item.completed ? 'text-green-400' : 'text-yellow-400'" 
+                                      class="text-sm font-medium" x-text="item.status"></span>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Breach Analytics Tab -->
+            <div x-show="activeTab === 'breaches'" class="fade-in">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <!-- Breach Types -->
+                    <div class="glass-effect rounded-xl p-6">
+                        <h3 class="text-xl font-semibold text-white mb-4">Breach Types Distribution</h3>
+                        <div class="chart-container">
+                            <canvas id="breachTypesChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Breach Timeline -->
+                    <div class="glass-effect rounded-xl p-6">
+                        <h3 class="text-xl font-semibold text-white mb-4">Breach Timeline</h3>
+                        <div class="chart-container">
+                            <canvas id="breachTimelineChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Breaches Table -->
+                <div class="glass-effect rounded-xl p-6">
+                    <h3 class="text-xl font-semibold text-white mb-4">Recent Breaches</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-white">
+                            <thead>
+                                <tr class="border-b border-white/20">
+                                    <th class="text-left py-3 px-4">Date</th>
+                                    <th class="text-left py-3 px-4">Type</th>
+                                    <th class="text-left py-3 px-4">Severity</th>
+                                    <th class="text-left py-3 px-4">Department</th>
+                                    <th class="text-left py-3 px-4">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template x-for="breach in recentBreaches" :key="breach.id">
+                                    <tr class="border-b border-white/10 hover:bg-white/5">
+                                        <td class="py-3 px-4" x-text="breach.date"></td>
+                                        <td class="py-3 px-4" x-text="breach.type"></td>
+                                        <td class="py-3 px-4">
+                                            <span :class="getSeverityColor(breach.severity)" 
+                                                  class="px-2 py-1 rounded-full text-xs font-medium" 
+                                                  x-text="breach.severity"></span>
+                                        </td>
+                                        <td class="py-3 px-4" x-text="breach.department"></td>
+                                        <td class="py-3 px-4">
+                                            <span :class="getStatusColor(breach.status)" 
+                                                  class="px-2 py-1 rounded-full text-xs font-medium" 
+                                                  x-text="breach.status"></span>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Tab -->
+            <div x-show="activeTab === 'reports'" class="fade-in">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Generate Report -->
+                    <div class="glass-effect rounded-xl p-6">
+                        <h3 class="text-xl font-semibold text-white mb-4">Generate Report</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-white/70 text-sm mb-2">Report Type</label>
+                                <select x-model="reportType" class="w-full bg-white/10 text-white border border-white/20 rounded-lg px-3 py-2">
+                                    <option value="compliance">Compliance Report</option>
+                                    <option value="breach">Breach Analysis</option>
+                                    <option value="audit">Audit Report</option>
+                                    <option value="summary">Executive Summary</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-white/70 text-sm mb-2">Date Range</label>
+                                <select x-model="reportPeriod" class="w-full bg-white/10 text-white border border-white/20 rounded-lg px-3 py-2">
+                                    <option value="week">This Week</option>
+                                    <option value="month">This Month</option>
+                                    <option value="quarter">This Quarter</option>
+                                    <option value="year">This Year</option>
+                                </select>
+                            </div>
+                            <button @click="generateReport()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors">
+                                <i class="fas fa-file-pdf mr-2"></i>Generate Report
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Scheduled Reports -->
+                    <div class="glass-effect rounded-xl p-6 lg:col-span-2">
+                        <h3 class="text-xl font-semibold text-white mb-4">Scheduled Reports</h3>
+                        <div class="space-y-4">
+                            <template x-for="report in scheduledReports" :key="report.id">
+                                <div class="flex items-center justify-between p-4 bg-white/5 rounded-lg">
+                                    <div>
+                                        <p class="text-white font-medium" x-text="report.name"></p>
+                                        <p class="text-white/70 text-sm" x-text="report.schedule"></p>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <span :class="report.active ? 'text-green-400' : 'text-gray-400'" 
+                                              class="text-sm" x-text="report.active ? 'Active' : 'Inactive'"></span>
+                                        <button class="text-white/70 hover:text-white">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trends Tab -->
+            <div x-show="activeTab === 'trends'" class="fade-in">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Data Growth Trends -->
+                    <div class="glass-effect rounded-xl p-6">
+                        <h3 class="text-xl font-semibold text-white mb-4">Data Growth Trends</h3>
+                        <div class="chart-container">
+                            <canvas id="dataGrowthChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Compliance Trends -->
+                    <div class="glass-effect rounded-xl p-6">
+                        <h3 class="text-xl font-semibold text-white mb-4">Compliance Score Trends</h3>
+                        <div class="chart-container">
+                            <canvas id="complianceScoreTrendsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function analyticsApp() {
+            return {
+                sidebarOpen: window.innerWidth >= 1024,
+                activeTab: 'overview',
+                selectedPeriod: '30d',
+                reportType: 'compliance',
+                reportPeriod: 'month',
+                
+                metrics: {
+                    totalSubjects: 15847,
+                    complianceScore: 94.2,
+                    activeBreaches: 3,
+                    processingActivities: 127
+                },
+
+                complianceChecklist: [
+                    { id: 1, title: 'Data Protection Impact Assessment', description: 'Completed for all high-risk processing', completed: true, status: 'Completed' },
+                    { id: 2, title: 'Privacy Policy Updates', description: 'Annual review and updates', completed: true, status: 'Completed' },
+                    { id: 3, title: 'Staff Training', description: 'NDPC compliance training for all staff', completed: false, status: 'In Progress' },
+                    { id: 4, title: 'Data Retention Review', description: 'Review and update retention schedules', completed: false, status: 'Pending' },
+                    { id: 5, title: 'Vendor Assessments', description: 'Third-party data processor assessments', completed: true, status: 'Completed' }
+                ],
+
+                recentBreaches: [
+                    { id: 1, date: '2024-01-15', type: 'Unauthorized Access', severity: 'High', department: 'IT', status: 'Investigating' },
+                    { id: 2, date: '2024-01-12', type: 'Data Loss', severity: 'Medium', department: 'HR', status: 'Resolved' },
+                    { id: 3, date: '2024-01-10', type: 'Phishing Attack', severity: 'Low', department: 'Finance', status: 'Mitigated' },
+                    { id: 4, date: '2024-01-08', type: 'System Breach', severity: 'Critical', department: 'Operations', status: 'Resolved' }
+                ],
+
+                scheduledReports: [
+                    { id: 1, name: 'Weekly Compliance Summary', schedule: 'Every Monday at 9:00 AM', active: true },
+                    { id: 2, name: 'Monthly Breach Report', schedule: 'First day of each month', active: true },
+                    { id: 3, name: 'Quarterly Executive Summary', schedule: 'End of each quarter', active: false },
+                    { id: 4, name: 'Annual Audit Report', schedule: 'December 31st', active: true }
+                ],
+
+                init() {
+                    this.$nextTick(() => {
+                        this.initializeCharts();
+                    });
+                },
+
+                initializeCharts() {
+                    // Compliance Trends Chart
+                    const complianceTrendsCtx = document.getElementById('complianceTrendsChart').getContext('2d');
+                    new Chart(complianceTrendsCtx, {
+                        type: 'line',
+                        data: {
+                            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                            datasets: [{
+                                label: 'Compliance Score',
+                                data: [88, 90, 92, 89, 93, 94],
+                                borderColor: 'rgb(59, 130, 246)',
+                                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                                tension: 0.4,
+                                fill: true
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { labels: { color: 'white' } }
+                            },
+                            scales: {
+                                x: { ticks: { color: 'white' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                                y: { ticks: { color: 'white' }, grid: { color: 'rgba(255,255,255,0.1)' } }
+                            }
+                        }
+                    });
+
+                    // Breach Analytics Chart
+                    const breachAnalyticsCtx = document.getElementById('breachAnalyticsChart').getContext('2d');
+                    new Chart(breachAnalyticsCtx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Resolved', 'In Progress', 'Pending'],
+                            datasets: [{
+                                data: [65, 25, 10],
+                                backgroundColor: ['#10B981', '#F59E0B', '#EF4444'],
+                                borderWidth: 0
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { labels: { color: 'white' } }
+                            }
+                        }
+                    });
+
+                    // Processing Activities Chart
+                    const processingActivitiesCtx = document.getElementById('processingActivitiesChart').getContext('2d');
+                    new Chart(processingActivitiesCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['HR', 'Finance', 'IT', 'Operations', 'Legal', 'Marketing'],
+                            datasets: [{
+                                label: 'Active Processes',
+                                data: [23, 19, 31, 28, 15, 11],
+                                backgroundColor: 'rgba(139, 92, 246, 0.8)',
+                                borderColor: 'rgb(139, 92, 246)',
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { labels: { color: 'white' } }
+                            },
+                            scales: {
+                                x: { ticks: { color: 'white' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                                y: { ticks: { color: 'white' }, grid: { color: 'rgba(255,255,255,0.1)' } }
+                            }
+                        }
+                    });
+
+                    // Additional charts for other tabs would be initialized here
+                    this.initializeComplianceCharts();
+                    this.initializeBreachCharts();
+                    this.initializeTrendCharts();
+                },
+
+                initializeComplianceCharts() {
+                    // Compliance Gauge Chart
+                    const complianceGaugeCtx = document.getElementById('complianceGaugeChart').getContext('2d');
+                    new Chart(complianceGaugeCtx, {
+                        type: 'doughnut',
+                        data: {
+                            datasets: [{
+                                data: [94.2, 5.8],
+                                backgroundColor: ['#10B981', '#374151'],
+                                borderWidth: 0,
+                                circumference: 180,
+                                rotation: 270
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false }
+                            }
+                        }
+                    });
+
+                    // Department Compliance Chart
+                    const departmentComplianceCtx = document.getElementById('departmentComplianceChart').getContext('2d');
+                    new Chart(departmentComplianceCtx, {
+                        type: 'radar',
+                        data: {
+                            labels: ['HR', 'Finance', 'IT', 'Operations', 'Legal', 'Marketing'],
+                            datasets: [{
+                                label: 'Compliance Score',
+                                data: [95, 88, 92, 85, 98, 90],
+                                borderColor: 'rgb(59, 130, 246)',
+                                backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                                pointBackgroundColor: 'rgb(59, 130, 246)'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { labels: { color: 'white' } }
+                            },
+                            scales: {
+                                r: {
+                                    ticks: { color: 'white' },
+                                    grid: { color: 'rgba(255,255,255,0.1)' },
+                                    pointLabels: { color: 'white' }
+                                }
+                            }
+                        }
+                    });
+                },
+
+                initializeBreachCharts() {
+                    // Breach Types Chart
+                    const breachTypesCtx = document.getElementById('breachTypesChart').getContext('2d');
+                    new Chart(breachTypesCtx, {
+                        type: 'pie',
+                        data: {
+                            labels: ['Unauthorized Access', 'Data Loss', 'Phishing', 'System Breach', 'Human Error'],
+                            datasets: [{
+                                data: [30, 25, 20, 15, 10],
+                                backgroundColor: ['#EF4444', '#F59E0B', '#8B5CF6', '#06B6D4', '#10B981']
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { labels: { color: 'white' } }
+                            }
+                        }
+                    });
+
+                    // Breach Timeline Chart
+                    const breachTimelineCtx = document.getElementById('breachTimelineChart').getContext('2d');
+                    new Chart(breachTimelineCtx, {
+                        type: 'line',
+                        data: {
+                            labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                            datasets: [{
+                                label: 'Breach Incidents',
+                                data: [2, 1, 3, 1],
+                                borderColor: 'rgb(239, 68, 68)',
+                                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                                tension: 0.4,
+                                fill: true
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { labels: { color: 'white' } }
+                            },
+                            scales: {
+                                x: { ticks: { color: 'white' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                                y: { ticks: { color: 'white' }, grid: { color: 'rgba(255,255,255,0.1)' } }
+                            }
+                        }
+                    });
+                },
+
+                initializeTrendCharts() {
+                    // Data Growth Chart
+                    const dataGrowthCtx = document.getElementById('dataGrowthChart').getContext('2d');
+                    new Chart(dataGrowthCtx, {
+                        type: 'line',
+                        data: {
+                            labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+                            datasets: [{
+                                label: 'Data Subjects',
+                                data: [12000, 13500, 14800, 15847],
+                                borderColor: 'rgb(16, 185, 129)',
+                                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                                tension: 0.4,
+                                fill: true
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { labels: { color: 'white' } }
+                            },
+                            scales: {
+                                x: { ticks: { color: 'white' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                                y: { ticks: { color: 'white' }, grid: { color: 'rgba(255,255,255,0.1)' } }
+                            }
+                        }
+                    });
+
+                    // Compliance Score Trends Chart
+                    const complianceScoreTrendsCtx = document.getElementById('complianceScoreTrendsChart').getContext('2d');
+                    new Chart(complianceScoreTrendsCtx, {
+                        type: 'line',
+                        data: {
+                            labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+                            datasets: [{
+                                label: 'Compliance Score',
+                                data: [87, 89, 92, 94.2],
+                                borderColor: 'rgb(59, 130, 246)',
+                                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                                tension: 0.4,
+                                fill: true
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { labels: { color: 'white' } }
+                            },
+                            scales: {
+                                x: { ticks: { color: 'white' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                                y: { ticks: { color: 'white' }, grid: { color: 'rgba(255,255,255,0.1)' } }
+                            }
+                        }
+                    });
+                },
+
+                updateCharts() {
+                    // Update charts based on selected period
+                    console.log('Updating charts for period:', this.selectedPeriod);
+                },
+
+                exportReport() {
+                    alert('Exporting analytics report...');
+                },
+
+                generateReport() {
+                    alert(`Generating ${this.reportType} report for ${this.reportPeriod}...`);
+                },
+
+                getSeverityColor(severity) {
+                    const colors = {
+                        'Critical': 'bg-red-600 text-white',
+                        'High': 'bg-red-500 text-white',
+                        'Medium': 'bg-yellow-500 text-white',
+                        'Low': 'bg-green-500 text-white'
+                    };
+                    return colors[severity] || 'bg-gray-500 text-white';
+                },
+
+                getStatusColor(status) {
+                    const colors = {
+                        'Resolved': 'bg-green-600 text-white',
+                        'Investigating': 'bg-yellow-500 text-white',
+                        'Mitigated': 'bg-blue-500 text-white',
+                        'Pending': 'bg-gray-500 text-white'
+                    };
+                    return colors[status] || 'bg-gray-500 text-white';
+                }
+            }
+        }
+    </script>
+</body>
+</html>

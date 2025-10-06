@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced DPO Dashboard - NDPC Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Advanced Animated Background */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            animation: gradientShift 15s ease infinite;
+        }
+
+        .animated-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+            20% { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+            40% { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+            60% { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+            80% { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(10px, 10px); }
+        }
+
+        /* Enhanced Dashboard Cards */
+        .dashboard-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .dashboard-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        .dashboard-card:hover::before {
+            left: 100%;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* Advanced Sidebar */
+        .sidebar {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-item {
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            margin: 4px 8px;
+        }
+
+        .sidebar-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(5px);
+        }
+
+        /* Real-time Stats */
+        .stat-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Notification Bell */
+        .notification-bell {
+            position: relative;
+            animation: bellRing 2s ease-in-out infinite;
+        }
+
+        @keyframes bellRing {
+            0%, 50%, 100% { transform: rotate(0deg); }
+            10%, 30% { transform: rotate(10deg); }
+            20% { transform: rotate(-10deg); }
+        }
+
+        /* Progress Bars */
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 8px;
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            border-radius: 10px;
+            transition: width 2s ease;
+            animation: progressGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes progressGlow {
+            0% { box-shadow: 0 0 5px rgba(79, 172, 254, 0.5); }
+            100% { box-shadow: 0 0 20px rgba(79, 172, 254, 0.8); }
+        }
+
+        /* Modal Enhancements */
+        .modal-backdrop {
+            backdrop-filter: blur(10px);
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid #fff;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Floating Action Button */
+        .fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .fab:hover {
+            transform: scale(1.1) rotate(90deg);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Dark Mode Toggle */
+        .dark-mode {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        .dark-mode .dashboard-card {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .dark-mode .sidebar {
+            background: rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body x-data="dashboardApp()" :class="{ 'dark-mode': darkMode }">
+    <!-- Animated Background -->
+    <div class="animated-bg"></div>
+
+    <!-- Top Navigation Bar -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-white bg-opacity-10 backdrop-blur-md border-b border-white border-opacity-20">
+        <div class="flex items-center justify-between px-6 py-4">
+            <div class="flex items-center space-x-4">
+                <button @click="sidebarOpen = !sidebarOpen" class="text-white hover:text-gray-200 transition-colors">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+                <h1 class="text-xl font-bold text-white">NDPC Enhanced Dashboard</h1>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <!-- Search Bar -->
+                <div class="relative">
+                    <input type="text" placeholder="Search..." 
+                           class="bg-white bg-opacity-20 text-white placeholder-gray-300 px-4 py-2 rounded-full border border-white border-opacity-30 focus:outline-none focus:ring-2 focus:ring-white focus:ring-opacity-50">
+                    <i class="fas fa-search absolute right-3 top-3 text-gray-300"></i>
+                </div>
+                
+                <!-- Notifications -->
+                <div class="relative">
+                    <button @click="showNotifications = !showNotifications" class="notification-bell text-white hover:text-gray-200 transition-colors">
+                        <i class="fas fa-bell text-xl"></i>
+                        <span class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center" x-text="notifications.length"></span>
+                    </button>
+                </div>
+                
+                <!-- Dark Mode Toggle -->
+                <button @click="darkMode = !darkMode" class="text-white hover:text-gray-200 transition-colors">
+                    <i class="fas" :class="darkMode ? 'fa-sun' : 'fa-moon'"></i>
+                </button>
+                
+                <!-- User Profile -->
+                <div class="relative" x-data="{ profileOpen: false }">
+                    <button @click="profileOpen = !profileOpen" class="flex items-center space-x-2 text-white hover:text-gray-200 transition-colors">
+                        <img src="https://via.placeholder.com/32" alt="Profile" class="w-8 h-8 rounded-full">
+                        <span>John Doe</span>
+                        <i class="fas fa-chevron-down text-sm"></i>
+                    </button>
+                    
+                    <!-- Profile Dropdown -->
+                    <div x-show="profileOpen" @click.away="profileOpen = false" 
+                         class="absolute right-0 mt-2 w-48 bg-white bg-opacity-95 backdrop-blur-md rounded-lg shadow-lg border border-white border-opacity-20">
+                        <a href="#" class="block px-4 py-2 text-gray-800 hover:bg-gray-100 rounded-t-lg">Profile Settings</a>
+                        <a href="#" class="block px-4 py-2 text-gray-800 hover:bg-gray-100">Account</a>
+                        <a href="#" class="block px-4 py-2 text-gray-800 hover:bg-gray-100 rounded-b-lg">Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div class="fixed left-0 top-16 bottom-0 z-40 sidebar transition-transform duration-300"
+         :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+         style="width: 280px;">
+        <div class="p-6 h-full overflow-y-auto">
+            <div class="space-y-2">
+                <div class="sidebar-item p-3 text-white cursor-pointer" @click="activeSection = 'dashboard'">
+                    <i class="fas fa-tachometer-alt mr-3"></i>Dashboard
+                </div>
+                <div class="sidebar-item p-3 text-white cursor-pointer" @click="activeSection = 'analytics'">
+                    <i class="fas fa-chart-line mr-3"></i>Analytics
+                </div>
+                <div class="sidebar-item p-3 text-white cursor-pointer" @click="activeSection = 'breaches'">
+                    <i class="fas fa-exclamation-triangle mr-3"></i>Data Breaches
+                </div>
+                <div class="sidebar-item p-3 text-white cursor-pointer" @click="activeSection = 'compliance'">
+                    <i class="fas fa-shield-alt mr-3"></i>Compliance
+                </div>
+                <div class="sidebar-item p-3 text-white cursor-pointer" @click="activeSection = 'reports'">
+                    <i class="fas fa-file-alt mr-3"></i>Reports
+                </div>
+                <div class="sidebar-item p-3 text-white cursor-pointer" @click="activeSection = 'users'">
+                    <i class="fas fa-users mr-3"></i>User Management
+                </div>
+                <div class="sidebar-item p-3 text-white cursor-pointer" @click="activeSection = 'settings'">
+                    <i class="fas fa-cog mr-3"></i>Settings
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="pt-16 transition-all duration-300" :class="sidebarOpen ? 'ml-280' : 'ml-0'">
+        <div class="p-6">
+            <!-- Dashboard Section -->
+            <div x-show="activeSection === 'dashboard'" class="space-y-6">
+                <!-- Real-time Stats Row -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="stat-card p-6 text-white">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm opacity-80">Total Data Subjects</p>
+                                <p class="text-3xl font-bold" x-text="stats.dataSubjects.toLocaleString()"></p>
+                                <p class="text-sm text-green-300">+12% from last month</p>
+                            </div>
+                            <i class="fas fa-users text-3xl opacity-60"></i>
+                        </div>
+                        <div class="progress-bar mt-4">
+                            <div class="progress-fill" style="width: 75%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card p-6 text-white">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm opacity-80">Active Breaches</p>
+                                <p class="text-3xl font-bold text-red-300" x-text="stats.activeBreaches"></p>
+                                <p class="text-sm text-red-300">Requires attention</p>
+                            </div>
+                            <i class="fas fa-exclamation-triangle text-3xl opacity-60"></i>
+                        </div>
+                        <div class="progress-bar mt-4">
+                            <div class="progress-fill bg-red-400" style="width: 25%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card p-6 text-white">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm opacity-80">Compliance Score</p>
+                                <p class="text-3xl font-bold text-green-300" x-text="stats.complianceScore + '%'"></p>
+                                <p class="text-sm text-green-300">Excellent rating</p>
+                            </div>
+                            <i class="fas fa-shield-alt text-3xl opacity-60"></i>
+                        </div>
+                        <div class="progress-bar mt-4">
+                            <div class="progress-fill bg-green-400" style="width: 92%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card p-6 text-white">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm opacity-80">ROPA Records</p>
+                                <p class="text-3xl font-bold" x-text="stats.ropaRecords"></p>
+                                <p class="text-sm text-blue-300">Up to date</p>
+                            </div>
+                            <i class="fas fa-file-alt text-3xl opacity-60"></i>
+                        </div>
+                        <div class="progress-bar mt-4">
+                            <div class="progress-fill bg-blue-400" style="width: 88%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Enhanced Dashboard Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="dashboard-card p-6" @click="openAdvancedAnalytics()">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-bold text-gray-800">Advanced Analytics</h3>
+                            <i class="fas fa-chart-line text-2xl text-blue-500"></i>
+                        </div>
+                        <p class="text-gray-600 mb-4">Real-time data insights with AI-powered predictions</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-500">Last updated: 2 min ago</span>
+                            <div class="spinner" x-show="loading"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-card p-6" @click="openBreachMonitoring()">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-bold text-gray-800">Breach Monitoring</h3>
+                            <i class="fas fa-shield-alt text-2xl text-red-500"></i>
+                        </div>
+                        <p class="text-gray-600 mb-4">24/7 monitoring with instant alerts and automated responses</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-green-500">All systems operational</span>
+                            <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-card p-6" @click="openComplianceCenter()">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-bold text-gray-800">Compliance Center</h3>
+                            <i class="fas fa-gavel text-2xl text-purple-500"></i>
+                        </div>
+                        <p class="text-gray-600 mb-4">Automated compliance tracking and regulatory updates</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-purple-500">92% compliant</span>
+                            <div class="text-2xl">📊</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Activity Feed -->
+                <div class="dashboard-card p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Live Activity Feed</h3>
+                    <div class="space-y-4 max-h-64 overflow-y-auto">
+                        <template x-for="activity in activities" :key="activity.id">
+                            <div class="flex items-center space-x-4 p-3 bg-gray-50 rounded-lg">
+                                <div class="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium" x-text="activity.message"></p>
+                                    <p class="text-xs text-gray-500" x-text="activity.time"></p>
+                                </div>
+                                <i class="fas" :class="activity.icon" class="text-gray-400"></i>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <div class="fab" @click="showQuickActions = !showQuickActions">
+        <i class="fas fa-plus text-white text-xl"></i>
+    </div>
+
+    <!-- Quick Actions Menu -->
+    <div x-show="showQuickActions" @click.away="showQuickActions = false"
+         class="fixed bottom-24 right-8 bg-white bg-opacity-95 backdrop-blur-md rounded-lg shadow-lg p-4 space-y-2">
+        <button class="w-full text-left px-4 py-2 hover:bg-gray-100 rounded-lg">
+            <i class="fas fa-plus mr-2"></i>New Breach Report
+        </button>
+        <button class="w-full text-left px-4 py-2 hover:bg-gray-100 rounded-lg">
+            <i class="fas fa-file mr-2"></i>Generate Report
+        </button>
+        <button class="w-full text-left px-4 py-2 hover:bg-gray-100 rounded-lg">
+            <i class="fas fa-user-plus mr-2"></i>Add User
+        </button>
+    </div>
+
+    <!-- Notifications Panel -->
+    <div x-show="showNotifications" @click.away="showNotifications = false"
+         class="fixed top-16 right-4 w-80 bg-white bg-opacity-95 backdrop-blur-md rounded-lg shadow-lg border border-white border-opacity-20 max-h-96 overflow-y-auto">
+        <div class="p-4 border-b border-gray-200">
+            <h3 class="font-bold text-gray-800">Notifications</h3>
+        </div>
+        <div class="p-4 space-y-3">
+            <template x-for="notification in notifications" :key="notification.id">
+                <div class="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
+                    <div class="w-2 h-2 bg-red-500 rounded-full mt-2"></div>
+                    <div class="flex-1">
+                        <p class="text-sm font-medium" x-text="notification.title"></p>
+                        <p class="text-xs text-gray-500" x-text="notification.message"></p>
+                        <p class="text-xs text-gray-400" x-text="notification.time"></p>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <script>
+        function dashboardApp() {
+            return {
+                sidebarOpen: false,
+                darkMode: false,
+                activeSection: 'dashboard',
+                showNotifications: false,
+                showQuickActions: false,
+                loading: false,
+                stats: {
+                    dataSubjects: 125847,
+                    activeBreaches: 3,
+                    complianceScore: 92,
+                    ropaRecords: 156
+                },
+                notifications: [
+                    { id: 1, title: 'New Breach Detected', message: 'Potential data breach in HR system', time: '2 min ago' },
+                    { id: 2, title: 'Compliance Update', message: 'New GDPR guidelines available', time: '1 hour ago' },
+                    { id: 3, title: 'System Alert', message: 'Scheduled maintenance tonight', time: '3 hours ago' }
+                ],
+                activities: [
+                    { id: 1, message: 'New user registered: jane.doe@company.com', time: '2 min ago', icon: 'fa-user-plus' },
+                    { id: 2, message: 'Breach report BR-2024-001 updated', time: '5 min ago', icon: 'fa-exclamation-triangle' },
+                    { id: 3, message: 'Compliance audit completed', time: '10 min ago', icon: 'fa-check-circle' },
+                    { id: 4, message: 'ROPA record updated for Marketing dept', time: '15 min ago', icon: 'fa-file-alt' }
+                ],
+                
+                init() {
+                    // Simulate real-time updates
+                    setInterval(() => {
+                        this.updateStats();
+                    }, 5000);
+                },
+                
+                updateStats() {
+                    // Simulate real-time data updates
+                    this.stats.dataSubjects += Math.floor(Math.random() * 10);
+                    if (Math.random() > 0.8) {
+                        this.stats.activeBreaches = Math.max(0, this.stats.activeBreaches + (Math.random() > 0.5 ? 1 : -1));
+                    }
+                },
+                
+                openAdvancedAnalytics() {
+                    this.loading = true;
+                    setTimeout(() => {
+                        this.loading = false;
+                        alert('Advanced Analytics module loading...');
+                    }, 1000);
+                },
+                
+                openBreachMonitoring() {
+                    alert('Opening Breach Monitoring System...');
+                },
+                
+                openComplianceCenter() {
+                    alert('Opening Compliance Center...');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

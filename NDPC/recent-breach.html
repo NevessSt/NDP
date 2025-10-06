@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recent Breaches - NDPC Data Protection Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/heroicons@2.0.18/24/outline/index.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        /* CSS Variables for Light/Dark Mode */
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f9fafb;
+            --bg-tertiary: #f3f4f6;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --text-tertiary: #9ca3af;
+            --border-primary: #e5e7eb;
+            --border-secondary: #d1d5db;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --shadow-lg: rgba(0, 0, 0, 0.15);
+        }
+        
+        [data-theme="dark"] {
+            --bg-primary: #1f2937;
+            --bg-secondary: #111827;
+            --bg-tertiary: #374151;
+            --text-primary: #f9fafb;
+            --text-secondary: #d1d5db;
+            --text-tertiary: #9ca3af;
+            --border-primary: #374151;
+            --border-secondary: #4b5563;
+            --shadow: rgba(0, 0, 0, 0.3);
+            --shadow-lg: rgba(0, 0, 0, 0.4);
+        }
+        
+        body { 
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        .bg-white { background-color: var(--bg-primary) !important; }
+        .bg-gray-50 { background-color: var(--bg-secondary) !important; }
+        .bg-gray-100 { background-color: var(--bg-tertiary) !important; }
+        .text-gray-900 { color: var(--text-primary) !important; }
+        .text-gray-700 { color: var(--text-secondary) !important; }
+        .text-gray-600 { color: var(--text-secondary) !important; }
+        .text-gray-500 { color: var(--text-tertiary) !important; }
+        .text-gray-400 { color: var(--text-tertiary) !important; }
+        .border-gray-200 { border-color: var(--border-primary) !important; }
+        .border-gray-300 { border-color: var(--border-secondary) !important; }
+        .shadow-sm { box-shadow: 0 1px 2px 0 var(--shadow) !important; }
+        .shadow-lg { box-shadow: 0 10px 15px -3px var(--shadow-lg), 0 4px 6px -2px var(--shadow) !important; }
+        
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        /* Theme toggle button styles */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+        
+        .theme-toggle:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px var(--shadow-lg);
+        }
+        
+        .breach-card {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-primary);
+            box-shadow: 0 2px 4px var(--shadow);
+            transition: all 0.2s ease;
+        }
+        
+        .breach-card:hover {
+            box-shadow: 0 4px 8px var(--shadow-lg);
+            transform: translateY(-1px);
+        }
+        
+        .severity-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .severity-low { background-color: #dcfce7; color: #166534; }
+        .severity-medium { background-color: #fef3c7; color: #92400e; }
+        .severity-high { background-color: #fed7d7; color: #c53030; }
+        .severity-critical { background-color: #fecaca; color: #991b1b; }
+        
+        [data-theme="dark"] .severity-low { background-color: #166534; color: #dcfce7; }
+        [data-theme="dark"] .severity-medium { background-color: #92400e; color: #fef3c7; }
+        [data-theme="dark"] .severity-high { background-color: #c53030; color: #fed7d7; }
+        [data-theme="dark"] .severity-critical { background-color: #991b1b; color: #fecaca; }
+        
+        .btn-secondary {
+            background-color: var(--bg-tertiary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-secondary);
+            transition: all 0.2s ease;
+        }
+        
+        .btn-secondary:hover {
+            background-color: var(--border-primary);
+        }
+        
+        .empty-state {
+            background-color: var(--bg-primary);
+            border: 2px dashed var(--border-secondary);
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50">
+    <!-- Theme Toggle Button -->
+    <button id="themeToggle" class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+        <svg id="themeIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+        </svg>
+    </button>
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 py-3">
+            <div class="flex items-center">
+                <div class="flex items-center">
+                    <a href="preview.html" class="flex items-center hover:opacity-80 transition-opacity">
+                        <img src="logo.jpg" alt="NDPC Logo" class="w-16 h-16 rounded-lg object-contain">
+                        <span class="ml-2 text-lg font-semibold text-gray-900">NDPC Platform</span>
+                    </a>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <button onclick="goToBreachReports()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                    <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    Breach Reports
+                </button>
+                <button onclick="goBack()" class="btn-secondary px-4 py-2 rounded-lg text-sm font-medium">
+                    <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    Back to Dashboard
+                </button>
+                <button onclick="goToLogBreach()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                    <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                    </svg>
+                    Log New Breach
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Recent Breaches</h1>
+            <p class="text-gray-600">View and manage recently logged data protection breaches</p>
+        </div>
+
+        <!-- Filter and Search -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4 mb-6">
+            <div class="flex flex-col sm:flex-row gap-4">
+                <div class="flex-1">
+                    <input type="text" id="searchInput" placeholder="Search breaches..." 
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        onkeyup="filterBreaches()">
+                </div>
+                <div>
+                    <select id="severityFilter" class="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        onchange="filterBreaches()">
+                        <option value="">All Severities</option>
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                        <option value="Critical">Critical</option>
+                    </select>
+                </div>
+                <div>
+                    <select id="departmentFilter" class="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        onchange="filterBreaches()">
+                        <option value="">All Departments</option>
+                        <option value="HR">Human Resources (HR)</option>
+                        <option value="IT">Information Technology (IT)</option>
+                        <option value="Finance">Finance</option>
+                        <option value="Legal">Legal</option>
+                        <option value="Marketing">Marketing</option>
+                        <option value="Operations">Operations</option>
+                        <option value="Sales">Sales</option>
+                        <option value="Customer Service">Customer Service</option>
+                        <option value="Research & Development">Research & Development</option>
+                        <option value="Administration">Administration</option>
+                        <option value="Security">Security</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div>
+                    <button onclick="clearFilters()" class="btn-secondary px-4 py-2 rounded-lg text-sm font-medium">
+                        Clear Filters
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Breaches List -->
+        <div id="breachesList" class="space-y-4">
+            <!-- Breaches will be loaded here by JavaScript -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden empty-state rounded-lg p-12 text-center">
+            <svg class="mx-auto h-12 w-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+            <h3 class="text-lg font-medium text-gray-900 mb-2">No breaches found</h3>
+            <p class="text-gray-500 mb-4">No recent breaches have been logged yet.</p>
+            <button onclick="goToLogBreach()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                Log Your First Breach
+            </button>
+        </div>
+    </main>
+
+    <script>
+        let allBreaches = [];
+        let filteredBreaches = [];
+
+        // Theme functionality
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        }
+
+        function updateThemeIcon(theme) {
+            const themeIcon = document.getElementById('themeIcon');
+            if (theme === 'dark') {
+                themeIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>';
+            } else {
+                themeIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>';
+            }
+        }
+
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeIcon(savedTheme);
+        }
+
+        // Navigation functions
+        function goBack() {
+            window.location.href = 'preview.html';
+        }
+
+        function goToLogBreach() {
+            window.location.href = 'log-breach.html';
+        }
+
+        function goToBreachReports() {
+            window.location.href = 'breach-reports.html';
+        }
+
+        // Load breaches from localStorage
+        function loadBreaches() {
+            allBreaches = JSON.parse(localStorage.getItem('breaches') || '[]');
+            filteredBreaches = [...allBreaches];
+            displayBreaches();
+        }
+
+        // Display breaches
+        function displayBreaches() {
+            const breachesList = document.getElementById('breachesList');
+            const emptyState = document.getElementById('emptyState');
+
+            if (filteredBreaches.length === 0) {
+                breachesList.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            
+            breachesList.innerHTML = filteredBreaches.map(breach => `
+                <div class="breach-card rounded-lg p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center mb-2">
+                                <h3 class="text-lg font-semibold text-gray-900 mr-3">${breach.type}</h3>
+                                <span class="severity-badge severity-${breach.severity.toLowerCase()}">${breach.severity}</span>
+                            </div>
+                            <p class="text-gray-600 mb-3">${breach.description}</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+                                <div>
+                                    <span class="text-gray-500">Date:</span>
+                                    <span class="text-gray-900 ml-1">${formatDate(breach.date)}</span>
+                                </div>
+                                <div>
+                                    <span class="text-gray-500">Time:</span>
+                                    <span class="text-gray-900 ml-1">${breach.time}</span>
+                                </div>
+                                <div>
+                                    <span class="text-gray-500">Department:</span>
+                                    <span class="text-gray-900 ml-1">${breach.department || 'Not specified'}</span>
+                                </div>
+                                <div>
+                                    <span class="text-gray-500">Reporter:</span>
+                                    <span class="text-gray-900 ml-1">${breach.reporterName}</span>
+                                </div>
+                                <div>
+                                    <span class="text-gray-500">Records Affected:</span>
+                                    <span class="text-gray-900 ml-1">${breach.recordsAffected}</span>
+                                </div>
+                            </div>
+                            ${breach.affectedSystems !== 'Not specified' ? `
+                                <div class="mt-3">
+                                    <span class="text-gray-500 text-sm">Affected Systems:</span>
+                                    <p class="text-gray-900 text-sm mt-1">${breach.affectedSystems}</p>
+                                </div>
+                            ` : ''}
+                        </div>
+                        <div class="mt-4 sm:mt-0 sm:ml-6 flex flex-col items-end">
+                            <div class="text-xs text-gray-500 mb-2">
+                                Logged: ${formatDateTime(breach.dateLogged)}
+                            </div>
+                            <div class="flex space-x-2">
+                                <button onclick="viewBreach('${breach.id}')" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                                    View Details
+                                </button>
+                                <button onclick="deleteBreach('${breach.id}')" class="text-red-600 hover:text-red-800 text-sm font-medium">
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Filter breaches
+        function filterBreaches() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const severityFilter = document.getElementById('severityFilter').value;
+            const departmentFilter = document.getElementById('departmentFilter').value;
+
+            filteredBreaches = allBreaches.filter(breach => {
+                const matchesSearch = !searchTerm || 
+                    breach.type.toLowerCase().includes(searchTerm) ||
+                    breach.description.toLowerCase().includes(searchTerm) ||
+                    breach.reporterName.toLowerCase().includes(searchTerm) ||
+                    (breach.department && breach.department.toLowerCase().includes(searchTerm));
+                
+                const matchesSeverity = !severityFilter || breach.severity === severityFilter;
+                const matchesDepartment = !departmentFilter || breach.department === departmentFilter;
+
+                return matchesSearch && matchesSeverity && matchesDepartment;
+            });
+
+            displayBreaches();
+        }
+
+        // Clear filters
+        function clearFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('severityFilter').value = '';
+            document.getElementById('departmentFilter').value = '';
+            filteredBreaches = [...allBreaches];
+            displayBreaches();
+        }
+
+        // View breach details
+        function viewBreach(breachId) {
+            const breach = allBreaches.find(b => b.id === breachId);
+            if (breach) {
+                alert(`Breach Details:\n\nType: ${breach.type}\nDate: ${formatDate(breach.date)}\nTime: ${breach.time}\nSeverity: ${breach.severity}\nDescription: ${breach.description}\nAffected Systems: ${breach.affectedSystems}\nRecords Affected: ${breach.recordsAffected}\nReporter: ${breach.reporterName}\nLogged: ${formatDateTime(breach.dateLogged)}`);
+            }
+        }
+
+        // Delete breach
+        function deleteBreach(breachId) {
+            if (confirm('Are you sure you want to delete this breach record?')) {
+                allBreaches = allBreaches.filter(b => b.id !== breachId);
+                localStorage.setItem('breaches', JSON.stringify(allBreaches));
+                loadBreaches();
+            }
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric' 
+            });
+        }
+
+        // Format date and time
+        function formatDateTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeTheme();
+            loadBreaches();
+        });
+    </script>
+</body>
+</html>

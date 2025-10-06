@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Department Dashboard - NDPC Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            300: '#93c5fd',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation Header -->
+    <nav class="bg-white shadow-lg border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="department-dashboard.html" class="flex items-center space-x-3">
+                        <img src="logo.jpg" alt="NDPC Logo" class="w-16 h-16 rounded-lg object-contain">
+                        <div>
+                            <h1 class="text-xl font-bold text-gray-900">NDPC Platform</h1>
+                            <p class="text-sm text-gray-600" id="departmentName">Department Dashboard</p>
+                        </div>
+                    </a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <!-- Navigation Links -->
+                    <div class="hidden md:flex items-center space-x-4">
+                        <a href="preview.html" class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition duration-150 ease-in-out">
+                            DPO Dashboard
+                        </a>
+                        <a href="department-head-dashboard.html" class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition duration-150 ease-in-out">
+                            Department Head Dashboard
+                        </a>
+                        <a href="workflow-test.html" class="text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition duration-150 ease-in-out">
+                            Workflow Test
+                        </a>
+                    </div>
+                    
+                    <!-- Notifications -->
+                    <div class="relative">
+                        <button id="notificationBtn" class="p-2 text-gray-400 hover:text-gray-500 focus:outline-none focus:text-gray-500 transition duration-150 ease-in-out">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5v-5z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19c-5 0-9-4-9-9s4-9 9-9 9 4 9 9-4 9-9 9z"/>
+                            </svg>
+                            <span id="notificationCount" class="hidden absolute -top-1 -right-1 h-4 w-4 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">0</span>
+                        </button>
+                    </div>
+                    
+                    <!-- User Menu -->
+                    <div class="relative">
+                        <button id="userMenuBtn" class="flex items-center space-x-2 text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                            <div class="h-8 w-8 rounded-full bg-primary-500 flex items-center justify-center">
+                                <span class="text-white font-medium" id="userInitials">U</span>
+                            </div>
+                            <span class="text-gray-700 font-medium" id="userName">User</span>
+                        </button>
+                        
+                        <div id="userMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50">
+                            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profile</a>
+                            <a href="settings.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Settings</a>
+                            <a href="department-head-dashboard.html" id="headDashboardLink" class="hidden block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 border-t border-gray-100">
+                                <div class="flex items-center space-x-2">
+                                    <svg class="h-4 w-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                    <span>Head Dashboard</span>
+                                </div>
+                            </a>
+                            <a href="#" onclick="logout()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 border-t border-gray-100">Sign out</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+        <!-- Welcome Section -->
+        <div class="px-4 py-6 sm:px-0">
+            <div class="bg-white overflow-hidden shadow rounded-lg">
+                <div class="px-4 py-5 sm:p-6">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">Welcome to Your Department Dashboard</h2>
+                    <p class="text-gray-600">Upload activities, view tasks, and manage your department's data protection activities.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Threat Alerts Section -->
+        <div class="px-4 py-6 sm:px-0" id="threatAlertsSection">
+            <div class="bg-gradient-to-r from-red-50 to-orange-50 border border-red-200 rounded-lg p-6 mb-6" id="threatAlertCard" style="display: none;">
+                <div class="flex items-start">
+                    <div class="flex-shrink-0">
+                        <svg class="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/>
+                        </svg>
+                    </div>
+                    <div class="ml-3 flex-1">
+                        <h3 class="text-lg font-medium text-red-800">⚠️ Threat Alert</h3>
+                        <div class="mt-2 text-sm text-red-700" id="threatAlertContent">
+                            <!-- Threat alerts will be populated here -->
+                        </div>
+                        <div class="mt-4">
+                            <button onclick="viewThreatDetails()" class="bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-700 transition-colors">
+                                View Details
+                            </button>
+                            <button onclick="dismissThreatAlert()" class="ml-2 bg-gray-300 text-gray-700 px-4 py-2 rounded-md text-sm font-medium hover:bg-gray-400 transition-colors">
+                                Dismiss
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Recommendations Section -->
+            <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-6 mb-6" id="aiRecommendationsCard" style="display: none;">
+                <div class="flex items-start">
+                    <div class="flex-shrink-0">
+                        <svg class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                        </svg>
+                    </div>
+                    <div class="ml-3 flex-1">
+                        <h3 class="text-lg font-medium text-blue-800">🤖 AI Recommendations</h3>
+                        <div class="mt-2 text-sm text-blue-700" id="aiRecommendationsContent">
+                            <!-- AI recommendations will be populated here -->
+                        </div>
+                        <div class="mt-4">
+                            <button onclick="implementRecommendation()" class="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700 transition-colors">
+                                Implement
+                            </button>
+                            <button onclick="dismissRecommendation()" class="ml-2 bg-gray-300 text-gray-700 px-4 py-2 rounded-md text-sm font-medium hover:bg-gray-400 transition-colors">
+                                Dismiss
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="px-4 py-6 sm:px-0">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="bg-white overflow-hidden shadow rounded-lg">
+                    <div class="p-5">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <svg class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                </svg>
+                            </div>
+                            <div class="ml-5 w-0 flex-1">
+                                <dl>
+                                    <dt class="text-sm font-medium text-gray-500 truncate">Total Activities</dt>
+                                    <dd class="text-lg font-medium text-gray-900" id="totalActivities">0</dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white overflow-hidden shadow rounded-lg">
+                    <div class="p-5">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <svg class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                                </svg>
+                            </div>
+                            <div class="ml-5 w-0 flex-1">
+                                <dl>
+                                    <dt class="text-sm font-medium text-gray-500 truncate">Pending Tasks</dt>
+                                    <dd class="text-lg font-medium text-gray-900" id="pendingTasks">0</dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white overflow-hidden shadow rounded-lg">
+                    <div class="p-5">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <svg class="h-6 w-6 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/>
+                                </svg>
+                            </div>
+                            <div class="ml-5 w-0 flex-1">
+                                <dl>
+                                    <dt class="text-sm font-medium text-gray-500 truncate">Alerts</dt>
+                                    <dd class="text-lg font-medium text-gray-900" id="alertCount">0</dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white overflow-hidden shadow rounded-lg">
+                    <div class="p-5">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <svg class="h-6 w-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                                </svg>
+                            </div>
+                            <div class="ml-5 w-0 flex-1">
+                                <dl>
+                                    <dt class="text-sm font-medium text-gray-500 truncate">Threat Level</dt>
+                                    <dd class="text-lg font-medium text-gray-900" id="threatLevel">Low</dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Tabs -->
+        <div class="px-4 py-6 sm:px-0">
+            <div class="bg-white shadow rounded-lg">
+                <!-- Tab Navigation -->
+                <div class="border-b border-gray-200">
+                    <nav class="-mb-px flex space-x-8 px-6">
+                        <button onclick="switchTab('activities')" id="activitiesTab" class="tab-button active border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                            Upload Activities
+                        </button>
+                        <button onclick="switchTab('tasks')" id="tasksTab" class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                            View Tasks
+                        </button>
+                        <button onclick="switchTab('reports')" id="reportsTab" class="tab-button border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                            Activity Reports
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Tab Content -->
+                <div class="p-6">
+                    <!-- Upload Activities Tab -->
+                    <div id="activitiesContent" class="tab-content">
+                        <h3 class="text-lg font-medium text-gray-900 mb-4">Upload Department Activities</h3>
+                        
+                        <form id="activityForm" class="space-y-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label for="activityTitle" class="block text-sm font-medium text-gray-700">Activity Title</label>
+                                    <input type="text" id="activityTitle" name="activityTitle" required
+                                           class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                                </div>
+                                
+                                <div>
+                                    <label for="activityType" class="block text-sm font-medium text-gray-700">Activity Type</label>
+                                    <select id="activityType" name="activityType" required
+                                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                                        <option value="">Select activity type</option>
+                                        <option value="data_processing">Data Processing</option>
+                                        <option value="security_review">Security Review</option>
+                                        <option value="compliance_check">Compliance Check</option>
+                                        <option value="training">Training</option>
+                                        <option value="audit">Audit</option>
+                                        <option value="incident_response">Incident Response</option>
+                                        <option value="policy_update">Policy Update</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="activityDescription" class="block text-sm font-medium text-gray-700">Activity Description</label>
+                                <textarea id="activityDescription" name="activityDescription" rows="4" required
+                                          class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
+                                          placeholder="Describe the activity in detail..."></textarea>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div>
+                                    <label for="activityDate" class="block text-sm font-medium text-gray-700">Activity Date</label>
+                                    <input type="date" id="activityDate" name="activityDate" required
+                                           class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                                </div>
+                                
+                                <div>
+                                    <label for="activityPriority" class="block text-sm font-medium text-gray-700">Priority</label>
+                                    <select id="activityPriority" name="activityPriority" required
+                                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                                        <option value="low">Low</option>
+                                        <option value="medium" selected>Medium</option>
+                                        <option value="high">High</option>
+                                        <option value="critical">Critical</option>
+                                    </select>
+                                </div>
+                                
+                                <div>
+                                    <label for="activityStatus" class="block text-sm font-medium text-gray-700">Status</label>
+                                    <select id="activityStatus" name="activityStatus" required
+                                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                                        <option value="planned">Planned</option>
+                                        <option value="in_progress" selected>In Progress</option>
+                                        <option value="completed">Completed</option>
+                                        <option value="on_hold">On Hold</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="activityFiles" class="block text-sm font-medium text-gray-700">Attach Files (Optional)</label>
+                                <input type="file" id="activityFiles" name="activityFiles" multiple
+                                       class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100">
+                            </div>
+
+                            <div class="flex justify-end">
+                                <button type="submit" 
+                                        class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                                    <span id="submitButtonText">Submit Activity</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- View Tasks Tab -->
+                    <div id="tasksContent" class="tab-content hidden">
+                        <h3 class="text-lg font-medium text-gray-900 mb-4">Department Tasks</h3>
+                        
+                        <div class="mb-4">
+                            <div class="flex space-x-4">
+                                <select id="taskFilter" class="border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                                    <option value="all">All Tasks</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="in_progress">In Progress</option>
+                                    <option value="completed">Completed</option>
+                                </select>
+                                <input type="text" id="taskSearch" placeholder="Search tasks..." 
+                                       class="border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                            </div>
+                        </div>
+
+                        <div id="tasksList" class="space-y-4">
+                            <!-- Tasks will be loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Activity Reports Tab -->
+                    <div id="reportsContent" class="tab-content hidden">
+                        <h3 class="text-lg font-medium text-gray-900 mb-4">Activity Reports</h3>
+                        
+                        <div class="mb-4">
+                            <div class="flex space-x-4">
+                                <select id="reportFilter" class="border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                                    <option value="all">All Activities</option>
+                                    <option value="data_processing">Data Processing</option>
+                                    <option value="security_review">Security Review</option>
+                                    <option value="compliance_check">Compliance Check</option>
+                                    <option value="training">Training</option>
+                                    <option value="audit">Audit</option>
+                                    <option value="incident_response">Incident Response</option>
+                                    <option value="policy_update">Policy Update</option>
+                                    <option value="other">Other</option>
+                                </select>
+                                <input type="text" id="reportSearch" placeholder="Search activities..." 
+                                       class="border-gray-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                            </div>
+                        </div>
+
+                        <div id="activitiesList" class="space-y-4">
+                            <!-- Activities will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="database.js"></script>
+    <script src="auth.js"></script>
+    <script src="ai-threat-detector.js"></script>
+    <script src="notification-system.js"></script>
+    <script>
+        let authSystem;
+        let activitySystem;
+        let notificationSystem;
+        let aiThreatDetector;
+        let currentUser = null;
+        let currentThreats = [];
+        let currentRecommendations = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize systems
+            setTimeout(() => {
+                authSystem = window.authSystem;
+                activitySystem = window.activitySystem;
+                notificationSystem = window.notificationSystem;
+                aiThreatDetector = new AIThreatDetector(window.ndpcDatabase);
+                
+                // Check authentication
+                currentUser = authSystem.getCurrentUser();
+                if (!currentUser) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+                
+                // Initialize dashboard
+                initializeDashboard();
+                
+                // Start threat monitoring
+                startThreatMonitoring();
+                
+                // Load initial data
+                loadDashboardData();
+                loadTasks();
+                loadActivities();
+                
+                // Set up periodic updates
+                setInterval(checkForThreats, 30000); // Check every 30 seconds
+                setInterval(loadDashboardData, 60000); // Update stats every minute
+            }, 100);
+        });
+
+        function initializeDashboard() {
+            // Set user info
+            document.getElementById('userName').textContent = currentUser.fullName || currentUser.name;
+            document.getElementById('userInitials').textContent = (currentUser.fullName || currentUser.name).charAt(0).toUpperCase();
+            document.getElementById('departmentName').textContent = `${currentUser.department} Dashboard`;
+            
+            // Set up event listeners
+            setupEventListeners();
+        }
+
+        function startThreatMonitoring() {
+            // Start AI threat detection monitoring
+            aiThreatDetector.startMonitoring();
+            
+            // Check for existing threats
+            checkForThreats();
+        }
+
+        function checkForThreats() {
+            // Get threats for current department
+            const threats = aiThreatDetector.database.getThreatsByDepartment(currentUser.department);
+            const unreadThreats = threats.filter(t => t.status === 'active' && !t.acknowledged);
+            
+            if (unreadThreats.length > 0) {
+                displayThreatAlert(unreadThreats[0]); // Show most recent threat
+                currentThreats = unreadThreats;
+            } else {
+                hideThreatAlert();
+            }
+            
+            // Get AI recommendations
+            const recommendations = getAIRecommendations();
+            if (recommendations.length > 0) {
+                displayAIRecommendations(recommendations[0]);
+                currentRecommendations = recommendations;
+            } else {
+                hideAIRecommendations();
+            }
+        }
+
+        function displayThreatAlert(threat) {
+            const alertCard = document.getElementById('threatAlertCard');
+            const alertContent = document.getElementById('threatAlertContent');
+            
+            alertContent.innerHTML = `
+                <div class="mb-2">
+                    <strong>Threat Detected:</strong> ${threat.type}
+                </div>
+                <div class="mb-2">
+                    <strong>Risk Level:</strong> <span class="font-semibold ${getRiskLevelColor(threat.riskLevel)}">${threat.riskLevel.toUpperCase()}</span>
+                </div>
+                <div class="mb-2">
+                    <strong>Description:</strong> ${threat.description}
+                </div>
+                <div class="text-xs text-gray-600">
+                    Detected: ${new Date(threat.detectedAt).toLocaleString()}
+                </div>
+            `;
+            
+            alertCard.style.display = 'block';
+        }
+
+        function hideThreatAlert() {
+            document.getElementById('threatAlertCard').style.display = 'none';
+        }
+
+        function displayAIRecommendations(recommendation) {
+            const recommendationCard = document.getElementById('aiRecommendationsCard');
+            const recommendationContent = document.getElementById('aiRecommendationsContent');
+            
+            recommendationContent.innerHTML = `
+                <div class="mb-2">
+                    <strong>Recommendation:</strong> ${recommendation.title}
+                </div>
+                <div class="mb-2">
+                    ${recommendation.description}
+                </div>
+                <div class="text-xs text-gray-600">
+                    Priority: ${recommendation.priority} | Confidence: ${recommendation.confidence}%
+                </div>
+            `;
+            
+            recommendationCard.style.display = 'block';
+        }
+
+        function hideAIRecommendations() {
+            document.getElementById('aiRecommendationsCard').style.display = 'none';
+        }
+
+        function getAIRecommendations() {
+            // Generate AI recommendations based on current threats and activities
+            const recommendations = [];
+            
+            if (currentThreats.length > 0) {
+                const threat = currentThreats[0];
+                recommendations.push({
+                    title: `Immediate Action Required for ${threat.type}`,
+                    description: `Based on the detected ${threat.type} threat, we recommend implementing additional security measures and reviewing recent activities.`,
+                    priority: threat.riskLevel,
+                    confidence: 85
+                });
+            }
+            
+            // Add more AI-generated recommendations based on patterns
+            const recentActivities = activitySystem.getUserActivities(currentUser.id).slice(0, 10);
+            if (recentActivities.length > 5) {
+                recommendations.push({
+                    title: 'High Activity Volume Detected',
+                    description: 'Consider implementing batch processing for better efficiency and reduced security exposure.',
+                    priority: 'medium',
+                    confidence: 70
+                });
+            }
+            
+            return recommendations;
+        }
+
+        function getRiskLevelColor(riskLevel) {
+            switch(riskLevel) {
+                case 'critical': return 'text-red-800';
+                case 'high': return 'text-orange-800';
+                case 'medium': return 'text-yellow-800';
+                case 'low': return 'text-green-800';
+                default: return 'text-gray-800';
+            }
+        }
+
+        function viewThreatDetails() {
+            if (currentThreats.length > 0) {
+                const threat = currentThreats[0];
+                alert(`Threat Details:\n\nType: ${threat.type}\nRisk Level: ${threat.riskLevel}\nDescription: ${threat.description}\nDetected: ${new Date(threat.detectedAt).toLocaleString()}\n\nRecommendations:\n${threat.recommendations.join('\n- ')}`);
+            }
+        }
+
+        function dismissThreatAlert() {
+            if (currentThreats.length > 0) {
+                // Mark threat as acknowledged
+                const threat = currentThreats[0];
+                aiThreatDetector.database.updateThreatStatus(threat.id, 'acknowledged');
+                hideThreatAlert();
+                showNotification('Threat alert dismissed', 'info');
+            }
+        }
+
+        function implementRecommendation() {
+            if (currentRecommendations.length > 0) {
+                showNotification('Recommendation implementation started', 'success');
+                hideAIRecommendations();
+            }
+        }
+
+        function dismissRecommendation() {
+            hideAIRecommendations();
+            showNotification('Recommendation dismissed', 'info');
+        }
+
+        function initializeUI() {
+            // Update user info
+            document.getElementById('userName').textContent = currentUser.fullName || currentUser.name;
+            document.getElementById('userInitials').textContent = (currentUser.fullName || currentUser.name).charAt(0).toUpperCase();
+            document.getElementById('departmentName').textContent = `${currentUser.department} Department`;
+            
+            // Show head dashboard link if user is department head
+            if (currentUser.role === 'department_head') {
+                document.getElementById('headDashboardLink').classList.remove('hidden');
+            }
+            
+            // Update submit button text based on role
+            const submitButtonText = document.getElementById('submitButtonText');
+            if (currentUser.role === 'department_staff') {
+                submitButtonText.textContent = 'Submit to Head';
+            } else if (currentUser.role === 'department_head') {
+                submitButtonText.textContent = 'Submit to DPO';
+            } else {
+                submitButtonText.textContent = 'Submit Activity';
+            }
+        }
+
+        function setupEventListeners() {
+            // Activity form submission
+            document.getElementById('activityForm').addEventListener('submit', handleActivitySubmission);
+            
+            // Tab switching
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    const tabName = this.id.replace('Tab', '');
+                    switchTab(tabName);
+                });
+            });
+            
+            // Filter and search listeners
+            document.getElementById('taskFilter').addEventListener('change', loadTasks);
+            document.getElementById('taskSearch').addEventListener('input', loadTasks);
+            document.getElementById('reportFilter').addEventListener('change', loadActivities);
+            document.getElementById('reportSearch').addEventListener('input', loadActivities);
+            
+            // User menu toggle
+            document.getElementById('userMenuBtn').addEventListener('click', function() {
+                document.getElementById('userMenu').classList.toggle('hidden');
+            });
+            
+            // Close user menu when clicking outside
+            document.addEventListener('click', function(event) {
+                const userMenu = document.getElementById('userMenu');
+                const userMenuBtn = document.getElementById('userMenuBtn');
+                if (!userMenuBtn.contains(event.target) && !userMenu.contains(event.target)) {
+                    userMenu.classList.add('hidden');
+                }
+            });
+        }
+
+        function handleActivitySubmission(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const activityData = {
+                title: formData.get('activityTitle'),
+                type: formData.get('activityType'),
+                description: formData.get('activityDescription'),
+                date: formData.get('activityDate'),
+                priority: formData.get('activityPriority'),
+                status: formData.get('activityStatus'),
+                submittedBy: currentUser.id,
+                submittedByName: currentUser.name,
+                department: currentUser.department,
+                submissionDate: new Date().toISOString()
+            };
+
+            try {
+                // Submit activity based on user role
+                if (currentUser.role === 'department_staff') {
+                    // Staff submits to department head
+                    const result = activitySystem.submitActivity(activityData);
+                    if (result.success) {
+                        showNotification('Activity submitted to Department Head for approval', 'success');
+                        // Send notification to department head
+                        notificationSystem.sendActivitySubmissionNotification(activityData, currentUser);
+                    } else {
+                        throw new Error(result.message);
+                    }
+                } else if (currentUser.role === 'department_head') {
+                    // Department head submits directly to DPO
+                    const result = activitySystem.submitActivity(activityData);
+                    if (result.success) {
+                        showNotification('Activity submitted to DPO for approval', 'success');
+                        // Send notification to DPO
+                        notificationSystem.sendActivitySubmissionNotification(activityData, currentUser);
+                    } else {
+                        throw new Error(result.message);
+                    }
+                } else {
+                    // DPO submits directly
+                    const result = activitySystem.submitActivity(activityData);
+                    if (result.success) {
+                        showNotification('Activity submitted successfully', 'success');
+                    } else {
+                        throw new Error(result.message);
+                    }
+                }
+                
+                // Process activity through AI threat detector
+                aiThreatDetector.processActivity(activityData);
+                
+                // Reset form
+                event.target.reset();
+                
+                // Refresh data
+                loadDashboardData();
+                loadActivities();
+                
+                // Check for new threats after activity submission
+                setTimeout(checkForThreats, 1000);
+                
+            } catch (error) {
+                showNotification('Error submitting activity: ' + error.message, 'error');
+            }
+        }
+
+        function loadDashboardData() {
+            try {
+                const userActivities = activitySystem.getUserActivities(currentUser.id);
+                const pendingTasks = activitySystem.getPendingTasks(currentUser.id);
+                const threats = aiThreatDetector.database.getThreatsByDepartment(currentUser.department);
+                const activeThreats = threats.filter(t => t.status === 'active');
+                
+                // Update stats
+                document.getElementById('totalActivities').textContent = userActivities.length;
+                document.getElementById('pendingTasks').textContent = pendingTasks.length;
+                document.getElementById('alertCount').textContent = activeThreats.length;
+                
+                // Update threat level based on highest risk
+                const threatLevel = getOverallThreatLevel(activeThreats);
+                document.getElementById('threatLevel').textContent = threatLevel.toUpperCase();
+                document.getElementById('threatLevel').className = `text-lg font-medium ${getThreatLevelColor(threatLevel)}`;
+                
+                // Update notification count
+                const notifications = notificationSystem.getUnreadNotifications();
+                const notificationCount = document.getElementById('notificationCount');
+                if (notifications.length > 0) {
+                    notificationCount.textContent = notifications.length > 99 ? '99+' : notifications.length;
+                    notificationCount.classList.remove('hidden');
+                } else {
+                    notificationCount.classList.add('hidden');
+                }
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+                showNotification('Error loading dashboard data', 'error');
+            }
+        }
+
+        function getOverallThreatLevel(threats) {
+            if (threats.length === 0) return 'low';
+            
+            const riskLevels = threats.map(t => t.riskLevel);
+            if (riskLevels.includes('critical')) return 'critical';
+            if (riskLevels.includes('high')) return 'high';
+            if (riskLevels.includes('medium')) return 'medium';
+            return 'low';
+        }
+
+        function getThreatLevelColor(level) {
+            switch(level) {
+                case 'critical': return 'text-red-600';
+                case 'high': return 'text-orange-600';
+                case 'medium': return 'text-yellow-600';
+                case 'low': return 'text-green-600';
+                default: return 'text-gray-600';
+            }
+        }
+
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active', 'border-primary-500', 'text-primary-600');
+                button.classList.add('border-transparent', 'text-gray-500');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName + 'Content').classList.remove('hidden');
+            
+            // Add active class to selected tab
+            const activeTab = document.getElementById(tabName + 'Tab');
+            activeTab.classList.add('active', 'border-primary-500', 'text-primary-600');
+            activeTab.classList.remove('border-transparent', 'text-gray-500');
+            
+            // Load data for the selected tab
+            if (tabName === 'tasks') {
+                loadTasks();
+            } else if (tabName === 'reports') {
+                loadActivities();
+            }
+        }
+
+        function loadTasks() {
+            const filter = document.getElementById('taskFilter').value;
+            const search = document.getElementById('taskSearch').value.toLowerCase();
+            
+            let tasks = [];
+            
+            // Load tasks based on user role
+            if (currentUser.role === 'department_head') {
+                // Department heads see pending staff submissions
+                tasks = activitySystem.getPendingActivitiesForHead(currentUser.department);
+            } else {
+                // Staff see their own submitted activities
+                tasks = activitySystem.getUserActivities(currentUser.id);
+            }
+            
+            // Apply filters
+            if (filter !== 'all') {
+                tasks = tasks.filter(task => task.status === filter);
+            }
+            
+            if (search) {
+                tasks = tasks.filter(task => 
+                    task.title.toLowerCase().includes(search) ||
+                    task.description.toLowerCase().includes(search)
+                );
+            }
+            
+            const tasksList = document.getElementById('tasksList');
+            if (tasks.length === 0) {
+                tasksList.innerHTML = '<p class="text-gray-500 text-center py-8">No tasks found.</p>';
+                return;
+            }
+            
+            tasksList.innerHTML = tasks.map(task => `
+                <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <h4 class="text-lg font-medium text-gray-900">${task.title}</h4>
+                            <p class="text-gray-600 mt-1">${task.description}</p>
+                            <div class="flex items-center space-x-4 mt-2">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(task.status)}">
+                                    ${task.approvalStatus || task.status}
+                                </span>
+                                <span class="text-sm text-gray-500">${new Date(task.date).toLocaleDateString()}</span>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getPriorityColor(task.priority)}">
+                                    ${task.priority.toUpperCase()}
+                                </span>
+                                ${task.submittedByName ? `<span class="text-sm text-gray-500">By: ${task.submittedByName}</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="flex space-x-2">
+                            ${currentUser.role === 'department_head' && task.approvalStatus === 'pending_head_approval' ? `
+                                <button onclick="approveActivity('${task.id}')" class="text-green-600 hover:text-green-800 text-sm font-medium">
+                                    Approve
+                                </button>
+                                <button onclick="rejectActivity('${task.id}')" class="text-red-600 hover:text-red-800 text-sm font-medium">
+                                    Reject
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function approveActivity(activityId) {
+            try {
+                activitySystem.approveActivity(activityId, currentUser.id);
+                showNotification('Activity approved and forwarded to DPO', 'success');
+                loadTasks();
+                loadDashboardData();
+            } catch (error) {
+                showNotification('Error approving activity: ' + error.message, 'error');
+            }
+        }
+
+        function rejectActivity(activityId) {
+            const reason = prompt('Please provide a reason for rejection:');
+            if (reason) {
+                try {
+                    activitySystem.rejectActivity(activityId, currentUser.id, reason);
+                    showNotification('Activity rejected', 'warning');
+                    loadTasks();
+                    loadDashboardData();
+                } catch (error) {
+                    showNotification('Error rejecting activity: ' + error.message, 'error');
+                }
+            }
+        }
+
+        function loadActivities() {
+            const filter = document.getElementById('reportFilter').value;
+            const search = document.getElementById('reportSearch').value.toLowerCase();
+            
+            let activities = activitySystem.getUserActivities(currentUser.id);
+            
+            if (filter !== 'all') {
+                activities = activities.filter(activity => activity.type === filter);
+            }
+            
+            if (search) {
+                activities = activities.filter(activity => 
+                    activity.title.toLowerCase().includes(search) ||
+                    activity.description.toLowerCase().includes(search)
+                );
+            }
+            
+            const activitiesList = document.getElementById('activitiesList');
+            if (activities.length === 0) {
+                activitiesList.innerHTML = '<p class="text-gray-500 text-center py-8">No activities found.</p>';
+                return;
+            }
+            
+            activitiesList.innerHTML = activities.map(activity => `
+                <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <h4 class="text-lg font-medium text-gray-900">${activity.title}</h4>
+                            <p class="text-gray-600 mt-1">${activity.description}</p>
+                            <div class="flex items-center space-x-4 mt-2">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(activity.approvalStatus || activity.status)}">
+                                    ${activity.approvalStatus || activity.status}
+                                </span>
+                                <span class="text-sm text-gray-500">${new Date(activity.date).toLocaleDateString()}</span>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getPriorityColor(activity.priority)}">
+                                    ${activity.priority.toUpperCase()}
+                                </span>
+                            </div>
+                        </div>
+                        <span class="text-sm text-gray-500">${activity.type.replace('_', ' ').toUpperCase()}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getStatusColor(status) {
+            switch(status) {
+                case 'approved':
+                case 'completed': return 'bg-green-100 text-green-800';
+                case 'pending_head_approval':
+                case 'pending_dpo_approval':
+                case 'in_progress': return 'bg-blue-100 text-blue-800';
+                case 'pending': return 'bg-yellow-100 text-yellow-800';
+                case 'rejected':
+                case 'on_hold': return 'bg-red-100 text-red-800';
+                default: return 'bg-gray-100 text-gray-800';
+            }
+        }
+
+        function getPriorityColor(priority) {
+            switch(priority) {
+                case 'critical': return 'bg-red-100 text-red-800';
+                case 'high': return 'bg-orange-100 text-orange-800';
+                case 'medium': return 'bg-yellow-100 text-yellow-800';
+                case 'low': return 'bg-green-100 text-green-800';
+                default: return 'bg-gray-100 text-gray-800';
+            }
+        }
+
+        function updateTaskStatus(taskId) {
+            // This would typically open a modal or form to update task status
+            showNotification('Task status update feature coming soon!', 'info');
+        }
+
+        function logout() {
+            authSystem.logout();
+            window.location.href = 'login.html';
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 ${
+                type === 'success' ? 'bg-green-500 text-white' :
+                type === 'error' ? 'bg-red-500 text-white' :
+                type === 'warning' ? 'bg-yellow-500 text-black' :
+                'bg-blue-500 text-white'
+            }`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 4000);
+        }
+    </script>
+</body>
+</html>

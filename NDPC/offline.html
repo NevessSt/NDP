@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NDPC - Offline</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .animated-bg {
+            background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #f5576c);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .offline-icon {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .pulse-dot {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="animated-bg min-h-screen flex items-center justify-center p-4">
+    <div class="glass-effect p-8 rounded-2xl max-w-md w-full text-center">
+        <!-- Offline Icon -->
+        <div class="offline-icon mb-6">
+            <i class="fas fa-wifi text-6xl text-white opacity-60"></i>
+            <div class="relative -mt-4">
+                <i class="fas fa-slash text-4xl text-red-400"></i>
+            </div>
+        </div>
+
+        <!-- Title -->
+        <h1 class="text-white text-2xl font-bold mb-4">You're Offline</h1>
+        
+        <!-- Description -->
+        <p class="text-white opacity-80 mb-6 leading-relaxed">
+            It looks like you've lost your internet connection. Don't worry, you can still access some features of the NDPC platform.
+        </p>
+
+        <!-- Status Indicator -->
+        <div class="flex items-center justify-center space-x-2 mb-6">
+            <div class="pulse-dot w-3 h-3 bg-red-400 rounded-full"></div>
+            <span class="text-white text-sm">Checking connection...</span>
+        </div>
+
+        <!-- Available Actions -->
+        <div class="space-y-3 mb-6">
+            <h3 class="text-white font-semibold text-lg">Available Offline:</h3>
+            
+            <div class="space-y-2">
+                <div class="flex items-center space-x-3 text-white opacity-80">
+                    <i class="fas fa-eye w-5"></i>
+                    <span class="text-sm">View cached reports</span>
+                </div>
+                
+                <div class="flex items-center space-x-3 text-white opacity-80">
+                    <i class="fas fa-edit w-5"></i>
+                    <span class="text-sm">Draft new reports</span>
+                </div>
+                
+                <div class="flex items-center space-x-3 text-white opacity-80">
+                    <i class="fas fa-chart-bar w-5"></i>
+                    <span class="text-sm">View offline analytics</span>
+                </div>
+                
+                <div class="flex items-center space-x-3 text-white opacity-80">
+                    <i class="fas fa-user w-5"></i>
+                    <span class="text-sm">Access profile settings</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="space-y-3">
+            <button onclick="checkConnection()" 
+                    class="w-full bg-white bg-opacity-20 hover:bg-opacity-30 text-white py-3 px-6 rounded-lg font-medium transition-all">
+                <i class="fas fa-sync-alt mr-2"></i>
+                Try Again
+            </button>
+            
+            <button onclick="goOffline()" 
+                    class="w-full bg-transparent border border-white border-opacity-30 text-white py-3 px-6 rounded-lg font-medium hover:bg-white hover:bg-opacity-10 transition-all">
+                <i class="fas fa-home mr-2"></i>
+                Go to Offline Dashboard
+            </button>
+        </div>
+
+        <!-- Tips -->
+        <div class="mt-8 p-4 bg-white bg-opacity-10 rounded-lg">
+            <h4 class="text-white font-semibold text-sm mb-2">
+                <i class="fas fa-lightbulb mr-2"></i>
+                Tip
+            </h4>
+            <p class="text-white opacity-80 text-xs">
+                Your work will be automatically synced when you're back online. Any reports or changes you make offline will be saved locally.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let connectionCheckInterval;
+
+        function checkConnection() {
+            const button = event.target;
+            const originalText = button.innerHTML;
+            
+            button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Checking...';
+            button.disabled = true;
+
+            // Simulate connection check
+            setTimeout(() => {
+                if (navigator.onLine) {
+                    // Connection restored
+                    window.location.href = '/';
+                } else {
+                    // Still offline
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                    
+                    // Show temporary message
+                    showMessage('Still offline. Please check your internet connection.', 'warning');
+                }
+            }, 2000);
+        }
+
+        function goOffline() {
+            // Redirect to offline-capable dashboard
+            window.location.href = '/mobile-responsive-dashboard.html';
+        }
+
+        function showMessage(text, type = 'info') {
+            // Create and show a temporary message
+            const message = document.createElement('div');
+            message.className = `fixed top-4 left-4 right-4 p-4 rounded-lg text-white text-center z-50 ${
+                type === 'warning' ? 'bg-yellow-500' : 'bg-blue-500'
+            } bg-opacity-90`;
+            message.textContent = text;
+            
+            document.body.appendChild(message);
+            
+            setTimeout(() => {
+                message.remove();
+            }, 3000);
+        }
+
+        // Auto-check connection periodically
+        function startConnectionMonitoring() {
+            connectionCheckInterval = setInterval(() => {
+                if (navigator.onLine) {
+                    clearInterval(connectionCheckInterval);
+                    showMessage('Connection restored! Redirecting...', 'info');
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 1500);
+                }
+            }, 5000);
+        }
+
+        // Update connection status indicator
+        function updateConnectionStatus() {
+            const statusElement = document.querySelector('.pulse-dot');
+            const statusText = statusElement.nextElementSibling;
+            
+            if (navigator.onLine) {
+                statusElement.className = 'w-3 h-3 bg-green-400 rounded-full';
+                statusText.textContent = 'Connection restored!';
+                setTimeout(() => {
+                    window.location.href = '/';
+                }, 1500);
+            } else {
+                statusElement.className = 'pulse-dot w-3 h-3 bg-red-400 rounded-full';
+                statusText.textContent = 'Checking connection...';
+            }
+        }
+
+        // Listen for online/offline events
+        window.addEventListener('online', updateConnectionStatus);
+        window.addEventListener('offline', updateConnectionStatus);
+
+        // Start monitoring when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            updateConnectionStatus();
+            startConnectionMonitoring();
+        });
+
+        // Handle back button
+        window.addEventListener('popstate', () => {
+            if (navigator.onLine) {
+                window.location.href = '/';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to HR Department - NDPC</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .fade-in {
+            animation: fadeIn 1.5s ease-in-out;
+        }
+        
+        .slide-up {
+            animation: slideUp 1s ease-out 0.5s both;
+        }
+        
+        .pulse-glow {
+            animation: pulseGlow 2s ease-in-out infinite;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes pulseGlow {
+            0%, 100% { 
+                box-shadow: 0 0 20px rgba(34, 197, 94, 0.5);
+                transform: scale(1);
+            }
+            50% { 
+                box-shadow: 0 0 40px rgba(34, 197, 94, 0.8);
+                transform: scale(1.05);
+            }
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen flex items-center justify-center">
+    <div class="text-center text-white fade-in">
+        <!-- HR Department Logo -->
+        <div class="mb-8 slide-up">
+            <div class="bg-white bg-opacity-20 backdrop-blur-lg rounded-full w-32 h-32 flex items-center justify-center mx-auto mb-6 pulse-glow">
+                <i class="fas fa-users text-6xl text-white"></i>
+            </div>
+        </div>
+
+        <!-- Welcome Message -->
+        <div class="slide-up">
+            <h1 class="text-5xl font-bold mb-4">
+                Welcome to
+            </h1>
+            <h2 class="text-6xl font-extrabold mb-6 bg-gradient-to-r from-green-200 to-emerald-200 bg-clip-text text-transparent">
+                HR Department
+            </h2>
+            <p class="text-xl mb-8 max-w-2xl mx-auto leading-relaxed">
+                Human Resources Division<br>
+                <span class="text-green-200">People • Culture • Growth</span>
+            </p>
+        </div>
+
+        <!-- Department Info -->
+        <div class="slide-up grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto mb-8">
+            <div class="bg-white bg-opacity-10 backdrop-blur-lg rounded-lg p-6">
+                <i class="fas fa-user-tie text-3xl mb-3 text-green-200"></i>
+                <h3 class="text-lg font-semibold mb-2">Talent Management</h3>
+                <p class="text-sm text-green-100">Recruiting, developing, and retaining top talent</p>
+            </div>
+            
+            <div class="bg-white bg-opacity-10 backdrop-blur-lg rounded-lg p-6">
+                <i class="fas fa-heart text-3xl mb-3 text-emerald-200"></i>
+                <h3 class="text-lg font-semibold mb-2">Employee Wellness</h3>
+                <p class="text-sm text-emerald-100">Supporting health, wellbeing, and work-life balance</p>
+            </div>
+            
+            <div class="bg-white bg-opacity-10 backdrop-blur-lg rounded-lg p-6">
+                <i class="fas fa-chart-line text-3xl mb-3 text-teal-200"></i>
+                <h3 class="text-lg font-semibold mb-2">Performance & Development</h3>
+                <p class="text-sm text-teal-100">Career growth and performance excellence</p>
+            </div>
+        </div>
+
+        <!-- Continue Button -->
+        <div class="slide-up">
+            <button 
+                id="continueBtn"
+                class="bg-white text-green-600 px-8 py-4 rounded-full font-semibold text-lg hover:bg-green-50 transition duration-300 transform hover:scale-105 shadow-lg"
+            >
+                <i class="fas fa-arrow-right mr-2"></i>
+                Continue to Dashboard
+            </button>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="loadingIndicator" class="hidden mt-6">
+            <div class="flex items-center justify-center">
+                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-white mr-3"></div>
+                <span class="text-lg">Loading your dashboard...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Background Animation -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute -top-40 -right-40 w-80 h-80 bg-white opacity-10 rounded-full animate-pulse"></div>
+        <div class="absolute -bottom-40 -left-40 w-96 h-96 bg-green-300 opacity-10 rounded-full animate-pulse" style="animation-delay: 1s;"></div>
+        <div class="absolute top-1/2 left-1/4 w-64 h-64 bg-emerald-300 opacity-5 rounded-full animate-pulse" style="animation-delay: 2s;"></div>
+    </div>
+
+    <script src="database.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const continueBtn = document.getElementById('continueBtn');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+
+            // Check if user is authenticated and belongs to HR department
+            const currentUser = window.authSystem.getCurrentUser();
+            
+            if (!currentUser) {
+                // Redirect to login if not authenticated
+                window.location.href = 'login.html';
+                return;
+            }
+
+            if (currentUser.department !== 'HR') {
+                // Redirect to appropriate department splash or dashboard
+                redirectToUserDashboard(currentUser);
+                return;
+            }
+
+            // Auto-redirect after 5 seconds
+            setTimeout(() => {
+                redirectToDashboard();
+            }, 5000);
+
+            // Manual continue button
+            continueBtn.addEventListener('click', function() {
+                redirectToDashboard();
+            });
+
+            function redirectToDashboard() {
+                continueBtn.classList.add('hidden');
+                loadingIndicator.classList.remove('hidden');
+                
+                setTimeout(() => {
+                    if (currentUser.role === 'dpo') {
+                        window.location.href = 'preview.html';
+                    } else {
+                        window.location.href = 'department-dashboard.html';
+                    }
+                }, 1500);
+            }
+
+            function redirectToUserDashboard(user) {
+                if (user.role === 'dpo') {
+                    window.location.href = 'preview.html';
+                } else if (user.department === 'IT') {
+                    window.location.href = 'splash-it.html';
+                } else if (user.department === 'Legal') {
+                    window.location.href = 'splash-legal.html';
+                } else {
+                    window.location.href = 'department-dashboard.html';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

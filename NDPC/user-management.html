@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management - NDPC Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .animated-bg {
+            background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #f5576c, #4facfe, #00f2fe);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .user-avatar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .role-badge {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .permission-chip {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .status-online {
+            background: #10b981;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+
+        .status-offline {
+            background: #ef4444;
+        }
+
+        .status-away {
+            background: #f59e0b;
+        }
+
+        .sidebar-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+            transition: all 0.3s ease;
+        }
+
+        .user-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .floating-action {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .floating-action:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+        }
+
+        .tab-active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .permission-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .activity-timeline::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, #667eea, #764ba2);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 14px;
+            top: 20px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #667eea;
+            border: 3px solid white;
+        }
+    </style>
+</head>
+<body class="animated-bg min-h-screen">
+    <div x-data="userManagement()" class="flex h-screen">
+        <!-- Sidebar -->
+        <div class="w-64 glass-effect text-white p-6 overflow-y-auto">
+            <div class="flex items-center mb-8">
+                <i class="fas fa-users text-2xl mr-3"></i>
+                <h1 class="text-xl font-bold">User Management</h1>
+            </div>
+            
+            <nav class="space-y-2">
+                <a href="#" @click="activeTab = 'users'" 
+                   :class="activeTab === 'users' ? 'tab-active' : ''" 
+                   class="sidebar-item flex items-center p-3 rounded-lg">
+                    <i class="fas fa-users mr-3"></i>
+                    <span>All Users</span>
+                    <span class="ml-auto bg-white bg-opacity-20 px-2 py-1 rounded-full text-xs" x-text="users.length"></span>
+                </a>
+                
+                <a href="#" @click="activeTab = 'roles'" 
+                   :class="activeTab === 'roles' ? 'tab-active' : ''" 
+                   class="sidebar-item flex items-center p-3 rounded-lg">
+                    <i class="fas fa-user-tag mr-3"></i>
+                    <span>Roles & Permissions</span>
+                </a>
+                
+                <a href="#" @click="activeTab = 'activity'" 
+                   :class="activeTab === 'activity' ? 'tab-active' : ''" 
+                   class="sidebar-item flex items-center p-3 rounded-lg">
+                    <i class="fas fa-history mr-3"></i>
+                    <span>Activity Log</span>
+                </a>
+                
+                <a href="#" @click="activeTab = 'settings'" 
+                   :class="activeTab === 'settings' ? 'tab-active' : ''" 
+                   class="sidebar-item flex items-center p-3 rounded-lg">
+                    <i class="fas fa-cog mr-3"></i>
+                    <span>Settings</span>
+                </a>
+            </nav>
+
+            <!-- Quick Stats -->
+            <div class="mt-8 space-y-4">
+                <div class="glass-effect p-4 rounded-lg">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm opacity-80">Total Users</p>
+                            <p class="text-2xl font-bold" x-text="users.length"></p>
+                        </div>
+                        <i class="fas fa-users text-2xl opacity-60"></i>
+                    </div>
+                </div>
+                
+                <div class="glass-effect p-4 rounded-lg">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm opacity-80">Online Now</p>
+                            <p class="text-2xl font-bold" x-text="users.filter(u => u.status === 'online').length"></p>
+                        </div>
+                        <i class="fas fa-circle text-green-400 text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 overflow-hidden">
+            <!-- Header -->
+            <div class="glass-effect p-6 border-b border-white border-opacity-20">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white" x-text="getTabTitle()"></h2>
+                        <p class="text-white opacity-80" x-text="getTabDescription()"></p>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4">
+                        <!-- Search -->
+                        <div class="relative" x-show="activeTab === 'users'">
+                            <input type="text" 
+                                   x-model="searchQuery"
+                                   placeholder="Search users..."
+                                   class="glass-effect text-white placeholder-white placeholder-opacity-60 px-4 py-2 pl-10 rounded-lg border-0 focus:ring-2 focus:ring-white focus:ring-opacity-50">
+                            <i class="fas fa-search absolute left-3 top-3 text-white opacity-60"></i>
+                        </div>
+                        
+                        <!-- Filter -->
+                        <select x-model="filterRole" 
+                                x-show="activeTab === 'users'"
+                                class="glass-effect text-white bg-transparent px-4 py-2 rounded-lg border-0 focus:ring-2 focus:ring-white focus:ring-opacity-50">
+                            <option value="">All Roles</option>
+                            <option value="admin">Admin</option>
+                            <option value="dpo">DPO</option>
+                            <option value="analyst">Analyst</option>
+                            <option value="user">User</option>
+                        </select>
+                        
+                        <!-- Add User Button -->
+                        <button @click="showAddUserModal = true" 
+                                x-show="activeTab === 'users'"
+                                class="bg-white bg-opacity-20 hover:bg-opacity-30 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-all">
+                            <i class="fas fa-plus"></i>
+                            <span>Add User</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="p-6 h-full overflow-y-auto">
+                <!-- Users Tab -->
+                <div x-show="activeTab === 'users'" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                        <template x-for="user in filteredUsers" :key="user.id">
+                            <div class="user-card glass-effect p-6 rounded-xl">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div class="relative">
+                                        <div class="user-avatar w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg" x-text="user.name.charAt(0)"></div>
+                                        <div :class="'status-' + user.status" class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-white"></div>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <button @click="editUser(user)" class="text-white opacity-60 hover:opacity-100">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button @click="deleteUser(user.id)" class="text-red-400 opacity-60 hover:opacity-100">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <h3 class="text-white font-semibold text-lg mb-1" x-text="user.name"></h3>
+                                <p class="text-white opacity-60 text-sm mb-3" x-text="user.email"></p>
+                                
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="role-badge text-white text-xs px-2 py-1 rounded-full" x-text="user.role"></span>
+                                    <span class="text-white opacity-60 text-xs" x-text="user.department"></span>
+                                </div>
+                                
+                                <div class="text-white opacity-60 text-xs">
+                                    Last active: <span x-text="user.lastActive"></span>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Roles Tab -->
+                <div x-show="activeTab === 'roles'" class="space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <template x-for="role in roles" :key="role.name">
+                            <div class="glass-effect p-6 rounded-xl">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-white font-semibold text-xl" x-text="role.name"></h3>
+                                    <span class="bg-white bg-opacity-20 text-white px-3 py-1 rounded-full text-sm" x-text="role.userCount + ' users'"></span>
+                                </div>
+                                
+                                <p class="text-white opacity-80 mb-4" x-text="role.description"></p>
+                                
+                                <div class="permission-grid">
+                                    <template x-for="permission in role.permissions" :key="permission">
+                                        <span class="permission-chip text-white text-xs px-3 py-1 rounded-full" x-text="permission"></span>
+                                    </template>
+                                </div>
+                                
+                                <div class="mt-4 flex space-x-2">
+                                    <button class="bg-white bg-opacity-20 hover:bg-opacity-30 text-white px-4 py-2 rounded-lg text-sm">
+                                        Edit Role
+                                    </button>
+                                    <button class="bg-red-500 bg-opacity-20 hover:bg-opacity-30 text-red-300 px-4 py-2 rounded-lg text-sm">
+                                        Delete
+                                    </button>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Activity Tab -->
+                <div x-show="activeTab === 'activity'" class="space-y-6">
+                    <div class="glass-effect p-6 rounded-xl">
+                        <h3 class="text-white font-semibold text-xl mb-6">Recent Activity</h3>
+                        <div class="activity-timeline relative pl-12 space-y-6">
+                            <template x-for="activity in activities" :key="activity.id">
+                                <div class="timeline-item relative">
+                                    <div class="flex items-start space-x-4">
+                                        <div class="flex-1">
+                                            <p class="text-white font-medium" x-text="activity.user"></p>
+                                            <p class="text-white opacity-80 text-sm" x-text="activity.action"></p>
+                                            <p class="text-white opacity-60 text-xs mt-1" x-text="activity.timestamp"></p>
+                                        </div>
+                                        <span :class="'bg-' + activity.type + '-500'" class="px-2 py-1 rounded-full text-white text-xs" x-text="activity.type"></span>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Tab -->
+                <div x-show="activeTab === 'settings'" class="space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="glass-effect p-6 rounded-xl">
+                            <h3 class="text-white font-semibold text-xl mb-4">Security Settings</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-white">Two-Factor Authentication</span>
+                                    <input type="checkbox" class="toggle" checked>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-white">Password Expiry (days)</span>
+                                    <input type="number" value="90" class="glass-effect text-white px-3 py-1 rounded w-20">
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-white">Session Timeout (minutes)</span>
+                                    <input type="number" value="30" class="glass-effect text-white px-3 py-1 rounded w-20">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-effect p-6 rounded-xl">
+                            <h3 class="text-white font-semibold text-xl mb-4">Notification Settings</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-white">Email Notifications</span>
+                                    <input type="checkbox" class="toggle" checked>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-white">SMS Alerts</span>
+                                    <input type="checkbox" class="toggle">
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-white">Desktop Notifications</span>
+                                    <input type="checkbox" class="toggle" checked>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div x-show="showAddUserModal" 
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="glass-effect p-8 rounded-xl max-w-md w-full mx-4">
+            <h3 class="text-white font-semibold text-xl mb-6">Add New User</h3>
+            
+            <form @submit.prevent="addUser()" class="space-y-4">
+                <div>
+                    <label class="text-white text-sm mb-2 block">Full Name</label>
+                    <input type="text" x-model="newUser.name" required
+                           class="glass-effect text-white w-full px-4 py-2 rounded-lg border-0 focus:ring-2 focus:ring-white focus:ring-opacity-50">
+                </div>
+                
+                <div>
+                    <label class="text-white text-sm mb-2 block">Email</label>
+                    <input type="email" x-model="newUser.email" required
+                           class="glass-effect text-white w-full px-4 py-2 rounded-lg border-0 focus:ring-2 focus:ring-white focus:ring-opacity-50">
+                </div>
+                
+                <div>
+                    <label class="text-white text-sm mb-2 block">Role</label>
+                    <select x-model="newUser.role" required
+                            class="glass-effect text-white bg-transparent w-full px-4 py-2 rounded-lg border-0 focus:ring-2 focus:ring-white focus:ring-opacity-50">
+                        <option value="">Select Role</option>
+                        <option value="admin">Admin</option>
+                        <option value="dpo">DPO</option>
+                        <option value="analyst">Analyst</option>
+                        <option value="user">User</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="text-white text-sm mb-2 block">Department</label>
+                    <input type="text" x-model="newUser.department" required
+                           class="glass-effect text-white w-full px-4 py-2 rounded-lg border-0 focus:ring-2 focus:ring-white focus:ring-opacity-50">
+                </div>
+                
+                <div class="flex space-x-4 mt-6">
+                    <button type="submit" 
+                            class="flex-1 bg-white bg-opacity-20 hover:bg-opacity-30 text-white py-2 rounded-lg transition-all">
+                        Add User
+                    </button>
+                    <button type="button" @click="showAddUserModal = false"
+                            class="flex-1 bg-red-500 bg-opacity-20 hover:bg-opacity-30 text-red-300 py-2 rounded-lg transition-all">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button @click="showAddUserModal = true" 
+            class="floating-action fixed bottom-8 right-8 w-14 h-14 rounded-full text-white flex items-center justify-center text-xl transition-all">
+        <i class="fas fa-plus"></i>
+    </button>
+
+    <script>
+        function userManagement() {
+            return {
+                activeTab: 'users',
+                searchQuery: '',
+                filterRole: '',
+                showAddUserModal: false,
+                newUser: {
+                    name: '',
+                    email: '',
+                    role: '',
+                    department: ''
+                },
+                users: [
+                    {
+                        id: 1,
+                        name: 'John Doe',
+                        email: 'john.doe@ndpc.gov.ng',
+                        role: 'admin',
+                        department: 'IT Security',
+                        status: 'online',
+                        lastActive: '2 minutes ago'
+                    },
+                    {
+                        id: 2,
+                        name: 'Jane Smith',
+                        email: 'jane.smith@ndpc.gov.ng',
+                        role: 'dpo',
+                        department: 'Data Protection',
+                        status: 'online',
+                        lastActive: '5 minutes ago'
+                    },
+                    {
+                        id: 3,
+                        name: 'Mike Johnson',
+                        email: 'mike.johnson@ndpc.gov.ng',
+                        role: 'analyst',
+                        department: 'Compliance',
+                        status: 'away',
+                        lastActive: '1 hour ago'
+                    },
+                    {
+                        id: 4,
+                        name: 'Sarah Wilson',
+                        email: 'sarah.wilson@ndpc.gov.ng',
+                        role: 'user',
+                        department: 'Legal',
+                        status: 'offline',
+                        lastActive: '2 days ago'
+                    },
+                    {
+                        id: 5,
+                        name: 'David Brown',
+                        email: 'david.brown@ndpc.gov.ng',
+                        role: 'analyst',
+                        department: 'Risk Assessment',
+                        status: 'online',
+                        lastActive: '10 minutes ago'
+                    },
+                    {
+                        id: 6,
+                        name: 'Lisa Davis',
+                        email: 'lisa.davis@ndpc.gov.ng',
+                        role: 'dpo',
+                        department: 'Privacy Office',
+                        status: 'away',
+                        lastActive: '30 minutes ago'
+                    }
+                ],
+                roles: [
+                    {
+                        name: 'Administrator',
+                        description: 'Full system access with all administrative privileges',
+                        userCount: 2,
+                        permissions: ['User Management', 'System Settings', 'Data Export', 'Audit Logs', 'Security Config']
+                    },
+                    {
+                        name: 'Data Protection Officer',
+                        description: 'Manages data protection compliance and breach investigations',
+                        userCount: 3,
+                        permissions: ['Breach Management', 'ROPA Records', 'Compliance Reports', 'Risk Assessment']
+                    },
+                    {
+                        name: 'Compliance Analyst',
+                        description: 'Analyzes compliance data and generates reports',
+                        userCount: 4,
+                        permissions: ['View Reports', 'Data Analysis', 'Compliance Tracking', 'Documentation']
+                    },
+                    {
+                        name: 'Standard User',
+                        description: 'Basic access to view assigned data and reports',
+                        userCount: 8,
+                        permissions: ['View Dashboard', 'Basic Reports', 'Profile Management']
+                    }
+                ],
+                activities: [
+                    {
+                        id: 1,
+                        user: 'John Doe',
+                        action: 'Created new user account for Sarah Wilson',
+                        type: 'success',
+                        timestamp: '2 minutes ago'
+                    },
+                    {
+                        id: 2,
+                        user: 'Jane Smith',
+                        action: 'Updated role permissions for Compliance Analyst',
+                        type: 'info',
+                        timestamp: '15 minutes ago'
+                    },
+                    {
+                        id: 3,
+                        user: 'Mike Johnson',
+                        action: 'Failed login attempt detected',
+                        type: 'warning',
+                        timestamp: '1 hour ago'
+                    },
+                    {
+                        id: 4,
+                        user: 'System',
+                        action: 'Automated backup completed successfully',
+                        type: 'success',
+                        timestamp: '2 hours ago'
+                    },
+                    {
+                        id: 5,
+                        user: 'David Brown',
+                        action: 'Exported user activity report',
+                        type: 'info',
+                        timestamp: '3 hours ago'
+                    }
+                ],
+
+                get filteredUsers() {
+                    return this.users.filter(user => {
+                        const matchesSearch = user.name.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+                                            user.email.toLowerCase().includes(this.searchQuery.toLowerCase());
+                        const matchesRole = !this.filterRole || user.role === this.filterRole;
+                        return matchesSearch && matchesRole;
+                    });
+                },
+
+                getTabTitle() {
+                    const titles = {
+                        users: 'User Management',
+                        roles: 'Roles & Permissions',
+                        activity: 'Activity Log',
+                        settings: 'System Settings'
+                    };
+                    return titles[this.activeTab];
+                },
+
+                getTabDescription() {
+                    const descriptions = {
+                        users: 'Manage user accounts, roles, and permissions',
+                        roles: 'Configure roles and their associated permissions',
+                        activity: 'Monitor user activities and system events',
+                        settings: 'Configure security and notification settings'
+                    };
+                    return descriptions[this.activeTab];
+                },
+
+                addUser() {
+                    const newId = Math.max(...this.users.map(u => u.id)) + 1;
+                    this.users.push({
+                        id: newId,
+                        ...this.newUser,
+                        status: 'offline',
+                        lastActive: 'Never'
+                    });
+                    
+                    this.newUser = { name: '', email: '', role: '', department: '' };
+                    this.showAddUserModal = false;
+                    
+                    // Add activity log
+                    this.activities.unshift({
+                        id: Date.now(),
+                        user: 'System',
+                        action: `New user ${this.newUser.name} added to the system`,
+                        type: 'success',
+                        timestamp: 'Just now'
+                    });
+                },
+
+                editUser(user) {
+                    // Implementation for editing user
+                    console.log('Editing user:', user);
+                },
+
+                deleteUser(userId) {
+                    if (confirm('Are you sure you want to delete this user?')) {
+                        const userIndex = this.users.findIndex(u => u.id === userId);
+                        if (userIndex > -1) {
+                            const userName = this.users[userIndex].name;
+                            this.users.splice(userIndex, 1);
+                            
+                            // Add activity log
+                            this.activities.unshift({
+                                id: Date.now(),
+                                user: 'System',
+                                action: `User ${userName} was deleted from the system`,
+                                type: 'warning',
+                                timestamp: 'Just now'
+                            });
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>

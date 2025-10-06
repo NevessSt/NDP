@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - NDPC Data Protection Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide icons with fallback -->
+    <script>
+        // Try to load Lucide icons, with fallback
+        (function() {
+            var script = document.createElement('script');
+            script.src = 'https://unpkg.com/lucide@latest/dist/umd/lucide.js';
+            script.onerror = function() {
+                console.warn('Lucide icons failed to load, using fallback');
+                // Create a minimal fallback for lucide
+                window.lucide = {
+                    createIcons: function() {
+                        // Fallback icon creation - replace with basic HTML entities
+                        var eyeIcons = document.querySelectorAll('[data-lucide="eye"]');
+                        eyeIcons.forEach(function(icon) {
+                            icon.innerHTML = '👁';
+                        });
+                        var eyeOffIcons = document.querySelectorAll('[data-lucide="eye-off"]');
+                        eyeOffIcons.forEach(function(icon) {
+                            icon.innerHTML = '🙈';
+                        });
+                    }
+                };
+            };
+            document.head.appendChild(script);
+        })();
+    </script>
+    <style>
+        /* CSS Variables for Light/Dark Mode */
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f9fafb;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --border-primary: #e5e7eb;
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+        
+        [data-theme="dark"] {
+            --bg-primary: #1f2937;
+            --bg-secondary: #111827;
+            --text-primary: #f9fafb;
+            --text-secondary: #d1d5db;
+            --border-primary: #374151;
+            --glass-bg: rgba(31, 41, 55, 0.95);
+            --glass-border: rgba(75, 85, 99, 0.3);
+        }
+
+        body {
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .spinner {
+            border: 2px solid #f3f4f6;
+            border-top: 2px solid #3b82f6;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        [data-theme="dark"] .gradient-bg {
+            background: linear-gradient(135deg, #1e3a8a 0%, #312e81 100%);
+        }
+
+        .glass-effect {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+        }
+
+        .input-focus:focus {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Theme toggle button */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .text-gray-600 { color: var(--text-secondary) !important; }
+        .text-gray-700 { color: var(--text-secondary) !important; }
+        .text-gray-900 { color: var(--text-primary) !important; }
+        .border-gray-300 { border-color: var(--border-primary) !important; }
+    </style>
+</head>
+<body class="min-h-screen gradient-bg flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">
+        <svg id="themeIcon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+    </button>
+
+    <!-- Background Pattern -->
+    <div class="absolute inset-0 overflow-hidden">
+        <div class="absolute -top-40 -right-40 w-80 h-80 bg-white opacity-10 rounded-full"></div>
+        <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-white opacity-10 rounded-full"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-white opacity-5 rounded-full"></div>
+    </div>
+
+    <!-- Login Container -->
+    <div class="relative max-w-md w-full space-y-8 fade-in">
+        <!-- Login Card -->
+        <div class="glass-effect rounded-2xl shadow-2xl p-8">
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <div class="flex items-center justify-center mb-6">
+                    <div class="bg-blue-600 p-4 rounded-full">
+                        <i data-lucide="shield" class="w-12 h-12 text-white"></i>
+                    </div>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-900 mb-2">Welcome Back</h1>
+                <p class="text-gray-600">Sign in to your NDPC account</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="space-y-6">
+                <!-- Email Field -->
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
+                        Email Address
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i data-lucide="mail" class="w-5 h-5 text-gray-400"></i>
+                        </div>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            required
+                            class="input-focus block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                            placeholder="Enter your email"
+                        >
+                    </div>
+                </div>
+
+                <!-- Password Field -->
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
+                        Password
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i data-lucide="lock" class="w-5 h-5 text-gray-400"></i>
+                        </div>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            required
+                            class="input-focus block w-full pl-10 pr-12 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                            placeholder="Enter your password"
+                        >
+                        <button
+                            type="button"
+                            id="togglePassword"
+                            class="absolute inset-y-0 right-0 pr-3 flex items-center"
+                        >
+                            <i data-lucide="eye" class="w-5 h-5 text-gray-400 hover:text-gray-600"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Remember Me & Forgot Password -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <input
+                            id="remember-me"
+                            name="remember-me"
+                            type="checkbox"
+                            class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                        >
+                        <label for="remember-me" class="ml-2 block text-sm text-gray-700">
+                            Remember me
+                        </label>
+                    </div>
+                    <div class="text-sm">
+                        <a href="#" class="font-medium text-blue-600 hover:text-blue-500 transition-colors">
+                            Forgot password?
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Login Button -->
+                <div>
+                    <button
+                        type="submit"
+                        id="loginBtn"
+                        class="btn-hover group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200"
+                    >
+                        <span id="loginText">Sign In</span>
+                        <div id="loginSpinner" class="spinner ml-2 hidden"></div>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Demo Credentials -->
+            <div class="mt-8 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                <h4 class="text-sm font-medium text-gray-900 mb-3 flex items-center">
+                    <i data-lucide="info" class="w-4 h-4 mr-2"></i>
+                    Demo Credentials
+                </h4>
+                <div class="space-y-2 text-xs">
+                    <div class="flex justify-between items-center p-2 bg-white rounded border">
+                        <div>
+                            <span class="font-medium text-blue-600">DPO:</span>
+                            <span class="ml-2">dpo@company.com</span>
+                        </div>
+                        <button onclick="fillCredentials('dpo@company.com', 'dpo123')" class="text-blue-600 hover:text-blue-800">
+                            <i data-lucide="copy" class="w-3 h-3"></i>
+                        </button>
+                    </div>
+                    <div class="flex justify-between items-center p-2 bg-white rounded border">
+                        <div>
+                            <span class="font-medium text-green-600">Register New Department:</span>
+                            <span class="ml-2">Use registration page</span>
+                        </div>
+                        <button onclick="window.location.href='register.html'" class="text-green-600 hover:text-green-800">
+                            <i data-lucide="user-plus" class="w-3 h-3"></i>
+                        </button>
+                    </div>
+                </div>
+                <p class="text-gray-500 text-center mt-2">
+                    DPO Password: <code class="bg-gray-200 px-1 rounded">dpo123</code><br>
+                    <span class="text-xs">For department accounts, please register first</span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center">
+            <p class="text-white text-sm opacity-80">
+                © 2024 Nigeria Data Protection Commission. All rights reserved.
+            </p>
+            <div class="text-center mt-4">
+                <p class="text-sm text-gray-300">
+                    Don't have an account? 
+                    <a href="register.html" class="font-medium text-blue-300 hover:text-blue-200">
+                        Register here
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div id="messageContainer" class="fixed top-4 right-4 z-50"></div>
+
+    <script>
+        // Safe Lucide icons initialization
+        if (window.lucide && window.lucide.createIcons) {
+            try {
+                window.lucide.createIcons();
+            } catch (e) {
+                console.warn('Could not initialize Lucide icons:', e);
+            }
+        }
+
+        // Form elements
+        var loginForm = document.getElementById('loginForm');
+        var emailInput = document.getElementById('email');
+        var passwordInput = document.getElementById('password');
+        var togglePasswordBtn = document.getElementById('togglePassword');
+        var loginBtn = document.getElementById('loginBtn');
+        var loginText = document.getElementById('loginText');
+        var loginSpinner = document.getElementById('loginSpinner');
+
+        // Initialize AuthSystem
+        let authSystem;
+        
+        // Browser compatibility checks
+        function checkBrowserCompatibility() {
+            var issues = [];
+            
+            // Check localStorage support
+            try {
+                if (typeof Storage === "undefined" || !window.localStorage) {
+                    issues.push("localStorage not supported");
+                }
+                // Test localStorage functionality
+                localStorage.setItem('test', 'test');
+                localStorage.removeItem('test');
+            } catch (e) {
+                issues.push("localStorage access blocked");
+            }
+            
+            // Check for essential JavaScript features
+            if (!Array.prototype.forEach) {
+                issues.push("Array.forEach not supported");
+            }
+            if (!document.querySelector) {
+                issues.push("querySelector not supported");
+            }
+            if (!document.addEventListener) {
+                issues.push("addEventListener not supported");
+            }
+            
+            if (issues.length > 0) {
+                console.warn('Browser compatibility issues detected:', issues);
+                showMessage('Your browser may not be fully compatible. Please try updating your browser or use a different one.', 'warning');
+                return false;
+            }
+            return true;
+        }
+        
+        // Wait for DOM to be ready and initialize auth system
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check browser compatibility first
+            if (!checkBrowserCompatibility()) {
+                return;
+            }
+            
+            // Initialize auth system with a delay to ensure database is loaded
+            setTimeout(function() {
+                try {
+                    if (typeof AuthSystem === 'undefined') {
+                        throw new Error('AuthSystem not loaded');
+                    }
+                    
+                    authSystem = new AuthSystem();
+                    console.log('AuthSystem initialized:', authSystem);
+                    
+                    // Check if user is already logged in
+                    var currentUser = authSystem.getCurrentUser();
+                    console.log('Current user:', currentUser);
+                    
+                    if (currentUser && authSystem.isAuthenticated()) {
+                        console.log('User already authenticated, redirecting...');
+                        if (currentUser.role === 'dpo') {
+                            window.location.href = 'preview.html';
+                        } else {
+                            window.location.href = 'department-dashboard.html';
+                        }
+                    }
+                    
+                    // Check system status and update UI accordingly
+                    checkSystemStatus();
+                } catch (error) {
+                    console.error('Failed to initialize AuthSystem:', error);
+                    showMessage('System initialization failed. Please refresh the page.', 'error');
+                }
+            }, 200); // Increased delay for better compatibility
+            
+            initializeTheme();
+        });
+
+        // Toggle password visibility
+        togglePasswordBtn.addEventListener('click', function() {
+            var type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            
+            var icon = this.querySelector('i');
+            if (icon) {
+                if (type === 'password') {
+                    icon.setAttribute('data-lucide', 'eye');
+                } else {
+                    icon.setAttribute('data-lucide', 'eye-off');
+                }
+                // Safe lucide icon creation with fallback
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    window.lucide.createIcons();
+                }
+            }
+        });
+
+        // Fill demo credentials
+        function fillCredentials(email, password) {
+            emailInput.value = email;
+            passwordInput.value = password;
+            showMessage('Demo credentials filled!', 'info');
+        }
+
+        // Show message with browser compatibility
+        function showMessage(message, type) {
+            // Default parameter fallback for older browsers
+            if (typeof type === 'undefined') {
+                type = 'success';
+            }
+            
+            var messageContainer = document.getElementById('messageContainer');
+            if (!messageContainer) return;
+            
+            var messageDiv = document.createElement('div');
+            
+            var bgColor = type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : 'bg-blue-500';
+            var iconName = type === 'success' ? 'check-circle' : type === 'error' ? 'alert-circle' : 'info';
+            
+            messageDiv.className = bgColor + ' text-white px-6 py-3 rounded-lg shadow-lg mb-2 transform transition-all duration-300 translate-x-full';
+            
+            // Create message content without template literals
+            var messageContent = '<div class="flex items-center">';
+            messageContent += '<i data-lucide="' + iconName + '" class="w-5 h-5 mr-2"></i>';
+            messageContent += '<span>' + message + '</span>';
+            messageContent += '</div>';
+            
+            messageDiv.innerHTML = messageContent;
+            
+            messageContainer.appendChild(messageDiv);
+            
+            // Safe Lucide icon creation
+            if (window.lucide && window.lucide.createIcons) {
+                try {
+                    window.lucide.createIcons();
+                } catch (e) {
+                    console.warn('Could not create Lucide icons:', e);
+                }
+            }
+            
+            // Animate in
+            setTimeout(function() {
+                messageDiv.classList.remove('translate-x-full');
+            }, 100);
+            
+            // Remove after 3 seconds
+            setTimeout(function() {
+                messageDiv.classList.add('translate-x-full');
+                setTimeout(function() {
+                    if (messageContainer && messageDiv && messageDiv.parentNode) {
+                        messageContainer.removeChild(messageDiv);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Check system initialization status
+        function checkSystemStatus() {
+            // Make sure authSystem is initialized
+            if (!window.authSystem || !window.authSystem.database) {
+                console.log('AuthSystem not ready yet');
+                return;
+            }
+            
+            var isDPOExists = window.authSystem.database.isDPOExists();
+            
+            if (!isDPOExists) {
+                // System needs DPO setup - show warning in demo credentials section
+                var demoSection = document.querySelector('.mt-8.p-4.bg-gray-50');
+                if (demoSection) {
+                    var warningContent = '<h4 class="text-sm font-medium text-red-900 mb-3 flex items-center">';
+                    warningContent += '<i data-lucide="alert-triangle" class="w-4 h-4 mr-2"></i>';
+                    warningContent += 'System Setup Required';
+                    
+                    demoSection.innerHTML = warningContent;
+                    warningContent += '</h4>';
+                    warningContent += '<div class="space-y-2 text-xs">';
+                    warningContent += '<div class="p-2 bg-red-50 rounded border border-red-200">';
+                    warningContent += '<p class="text-red-700 mb-2">No DPO account exists. Please create the DPO account first.</p>';
+                    warningContent += '<button onclick="window.location.href=\'register.html?role=dpo\'" class="bg-red-600 text-white px-3 py-1 rounded text-xs hover:bg-red-700">';
+                    warningContent += '<i data-lucide="user-plus" class="w-3 h-3 inline mr-1"></i>Create DPO Account';
+                    warningContent += '</button>';
+                    warningContent += '</div>';
+                    warningContent += '</div>';
+                    
+                    demoSection.innerHTML = warningContent;
+                    
+                    // Safe Lucide icon creation
+                    if (window.lucide && window.lucide.createIcons) {
+                        try {
+                            window.lucide.createIcons();
+                        } catch (e) {
+                            console.warn('Could not create Lucide icons:', e);
+                        }
+                    }
+                }
+            } else {
+                // System is ready - show demo credentials
+                var demoSection = document.querySelector('.mt-8.p-4.bg-gray-50');
+                if (demoSection && demoSection.innerHTML.indexOf('System Setup Required') !== -1) {
+                    // Restore demo credentials section
+                    var demoContent = '<h4 class="text-sm font-medium text-gray-900 mb-3 flex items-center">';
+                    demoContent += '<i data-lucide="info" class="w-4 h-4 mr-2"></i>';
+                    demoContent += 'Demo Credentials';
+                    demoContent += '</h4>';
+                    demoContent += '<div class="space-y-2 text-xs">';
+                    demoContent += '<div class="p-2 bg-blue-50 rounded border border-blue-200">';
+                    demoContent += '<p class="text-blue-700 mb-1">DPO Account:</p>';
+                    demoContent += '<button onclick="fillCredentials(\'dpo@ndpc.gov.ng\', \'dpo123\')" class="bg-blue-600 text-white px-2 py-1 rounded text-xs hover:bg-blue-700">';
+                    demoContent += 'Fill DPO Login';
+                    demoContent += '</button>';
+                    demoContent += '</div>';
+                    demoContent += '</div>';
+                    
+                    demoSection.innerHTML = demoContent;
+                    
+                    // Safe Lucide icon creation
+                    if (window.lucide && window.lucide.createIcons) {
+                        try {
+                            window.lucide.createIcons();
+                        } catch (e) {
+                            console.warn('Could not create Lucide icons:', e);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Handle form submission
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            console.log('Form submitted');
+            
+            var email = emailInput.value.trim();
+            var password = passwordInput.value.trim();
+            console.log('Login attempt:', email);
+            
+            if (!email || !password) {
+                showMessage('Please fill in all fields', 'error');
+                return;
+            }
+            
+            if (!authSystem) {
+                console.error('AuthSystem not initialized');
+                showMessage('System not ready, please refresh the page', 'error');
+                return;
+            }
+            
+            // Show loading state
+            loginText.textContent = 'Signing In...';
+            loginSpinner.classList.remove('hidden');
+            loginBtn.disabled = true;
+            
+            try {
+                console.log('Attempting login with AuthSystem...');
+                // Use auth system for login
+                var result = authSystem.login(email, password);
+                console.log('Login result:', result);
+                
+                if (result.success) {
+                    var user = result.user;
+                    console.log('Login successful for user:', user);
+                    showMessage('Welcome back, ' + user.fullName + '!', 'success');
+                    
+                    // Redirect based on role
+                    setTimeout(function() {
+                        console.log('Redirecting user with role:', user.role);
+                        if (user.role === 'dpo') {
+                            console.log('Redirecting to preview.html');
+                            window.location.href = 'preview.html';
+                        } else if (user.role === 'department_head') {
+                            console.log('Redirecting to department-head-dashboard.html');
+                            window.location.href = 'department-head-dashboard.html';
+                        } else {
+                            console.log('Redirecting to department-dashboard.html');
+                            window.location.href = 'department-dashboard.html';
+                        }
+                    }, 1500);
+                } else {
+                    console.log('Login failed:', result.message);
+                    throw new Error(result.message || 'Login failed');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showMessage(error.message || 'Invalid email or password', 'error');
+                
+                // Reset form state
+                loginText.textContent = 'Sign In';
+                loginSpinner.classList.add('hidden');
+                loginBtn.disabled = false;
+            }
+        });
+
+
+
+        // Add input animations with browser compatibility
+        var inputs = [emailInput, passwordInput];
+        for (var i = 0; i < inputs.length; i++) {
+            (function(input) {
+                input.addEventListener('focus', function() {
+                    if (this.parentElement && this.parentElement.classList) {
+                        this.parentElement.classList.add('ring-2', 'ring-blue-500');
+                    }
+                });
+                
+                input.addEventListener('blur', function() {
+                    if (this.parentElement && this.parentElement.classList) {
+                        this.parentElement.classList.remove('ring-2', 'ring-blue-500');
+                    }
+                });
+            })(inputs[i]);
+        }
+
+        // Theme toggle functionality with fallbacks
+        function toggleTheme() {
+            var currentTheme = document.documentElement.getAttribute('data-theme');
+            var newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            document.documentElement.setAttribute('data-theme', newTheme);
+            
+            // Safe localStorage usage
+            try {
+                localStorage.setItem('theme', newTheme);
+            } catch (e) {
+                console.warn('Could not save theme preference:', e);
+            }
+            
+            updateThemeIcon(newTheme);
+        }
+
+        function updateThemeIcon(theme) {
+            var themeIcon = document.getElementById('themeIcon');
+            if (!themeIcon) return;
+            
+            if (theme === 'dark') {
+                // Moon icon
+                themeIcon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+            } else {
+                // Sun icon
+                themeIcon.innerHTML = '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
+            }
+        }
+
+        function initializeTheme() {
+            var savedTheme;
+            try {
+                savedTheme = localStorage.getItem('theme') || 'light';
+            } catch (e) {
+                console.warn('Could not access localStorage for theme:', e);
+                savedTheme = 'light';
+            }
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeIcon(savedTheme);
+        }
+
+        // Initialize theme on page load (moved to main DOMContentLoaded handler)
+    </script>
+    <script src="database.js"></script>
+    <script src="auth.js"></script>
+    <script>
+        // Initialize the system when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.ndpcDatabase && window.authSystem) {
+                window.authSystem.initializeSystem();
+                checkSystemStatus();
+            } else {
+                setTimeout(() => {
+                    if (window.ndpcDatabase && window.authSystem) {
+                        window.authSystem.initializeSystem();
+                        checkSystemStatus();
+                    }
+                }, 100);
+            }
+        });
+    </script>
+</body>
+</html>
